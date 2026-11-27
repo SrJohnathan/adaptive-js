@@ -1,0 +1,57 @@
+{
+  "name": "@adaptive-js/extension-i18n",
+  "version": "0.0.1",
+  "description": "Reactive internationalization utilities for AdaptiveJS applications.",
+  "keywords": [
+    "adaptive-js",
+    "i18n",
+    "internationalization",
+    "locale"
+  ],
+  "author": "Antonio Johnathan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git",
+    "directory": "extension/i18n"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js/tree/main/extension/i18n#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./loader": {
+      "types": "./dist/loader.d.ts",
+      "import": "./dist/loader.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-test/*.test.js",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@adaptive-js/web": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "typescript": "^6.0.3"
+  }
+}
