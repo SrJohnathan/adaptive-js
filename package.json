@@ -2,7 +2,6 @@
   "name": "adaptive-js",
   "version": "1.0.0",
   "description": "Monorepo for AdaptiveJS: SSR, DOM-first hydration, and fine-grained reactivity.",
-  "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build-workspaces.mjs",
