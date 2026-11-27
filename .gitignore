@@ -1,13 +1,17 @@
 # Dependências
 node_modules/
+dist/
 dist-test/
+
+# IDE e sistema
 .idea/
 dev.log
 *.log
 .DS_Store
-/examples/**/.adaptivejs/
-/examples/**/dist/
-/extension/**/dist/
-/site-doc/.adaptivejs
-/site-doc/.adaptive-temp
-/site-doc/dist
+
+# Builds, caches e outputs de deploy
+.adaptivejs/
+.adaptive-temp/
+.vercel/
+.netlify/
+.wrangler/
