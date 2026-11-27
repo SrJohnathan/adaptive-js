@@ -1,0 +1,21 @@
+{
+  "name": "@adaptive-js/create-adaptive-app",
+  "version": "0.1.8",
+  "description": "Scaffold a local AdaptiveJS application with Tailwind 4.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "create-adaptive-app": "./index.mjs"
+  },
+  "scripts": {
+    "build": "node --check index.mjs",
+    "typecheck": "node --check index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "template"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

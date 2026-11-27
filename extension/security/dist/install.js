@@ -1,7 +1,7 @@
 import { applySecurityHeaders } from "./headers.js";
 import { generateNonce } from "./csp.js";
 import { applyRateLimitHeaders, evaluateRateLimit } from "./rate-limit.js";
-import { extractClientIp, resolveResponseTarget } from "./request.js";
+import { extractClientIp, isRateLimitPathExcluded, resolveResponseTarget } from "./request.js";
 // ---------------------------------------------------------------------------
 // installSecurity — hooks into Nitro or a bare Node http.Server
 // ---------------------------------------------------------------------------
@@ -32,10 +32,12 @@ export function installSecurity(adapter, config, storage) {
         nitro.hooks.hook("request", async (event) => {
             if (!config.rateLimit)
                 return;
+            if (isRateLimitPathExcluded(event, config.rateLimit.excludePaths))
+                return;
             const globalRule = config.rateLimit.global;
             if (globalRule === false)
                 return;
-            const ip = extractClientIp(event);
+            const ip = extractClientIp(event, config.trustProxyHeaders);
             const key = `global:${ip}`;
             const result = await evaluateRateLimit(key, globalRule, storage);
             const setter = resolveResponseTarget(event);
@@ -75,9 +77,10 @@ export function installSecurity(adapter, config, storage) {
                 };
                 applySecurityHeaders(event, config);
                 const globalRule = config.rateLimit && config.rateLimit.global;
-                if (globalRule) {
+                if (globalRule &&
+                    !(config.rateLimit && isRateLimitPathExcluded(event, config.rateLimit.excludePaths))) {
                     try {
-                        const result = await evaluateRateLimit(`global:${extractClientIp(event)}`, globalRule, storage);
+                        const result = await evaluateRateLimit(`global:${extractClientIp(event, config.trustProxyHeaders)}`, globalRule, storage);
                         applyRateLimitHeaders(responseLike.setHeader, result);
                         if (!result.allowed) {
                             res.writeHead(429, "Too Many Requests");

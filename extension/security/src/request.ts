@@ -19,10 +19,10 @@ export function normalizeSecurityRequest(
       method: event.method ?? event.req?.method ?? event.node?.req?.method,
       url: event.path ?? event.req?.url ?? event.node?.req?.url,
       remoteAddress:
+        event.context?.clientAddress ??
         event.req?.remoteAddress ??
         (event.node?.req as any)?.socket?.remoteAddress ??
-        (event.req as any)?.socket?.remoteAddress ??
-        event.context?.clientAddress,
+        (event.req as any)?.socket?.remoteAddress,
     };
   }
 
@@ -58,16 +58,32 @@ export function getRequestHeader(
 
 export function extractClientIp(
   request?: SecurityRequestLike | SecurityEventLike | Headers | Record<string, string | string[] | undefined>,
+  trustProxyHeaders = false,
 ): string {
   const normalized = normalizeSecurityRequest(request);
+  const trustedAdapterAddress = (request as SecurityEventLike | undefined)?.context?.clientAddress?.trim();
+  if (trustedAdapterAddress) return trustedAdapterAddress;
+  if (trustProxyHeaders) {
+    const forwardedFor = getRequestHeader(normalized.headers, "x-forwarded-for");
+    const forwardedIp = forwardedFor?.split(",")[0]?.trim();
+    if (forwardedIp) return forwardedIp;
+
+    const proxyIp =
+      getRequestHeader(normalized.headers, "cf-connecting-ip") ??
+      getRequestHeader(normalized.headers, "x-real-ip");
+    if (proxyIp?.trim()) return proxyIp.trim();
+  }
   return normalized.remoteAddress?.trim() || "unknown";
 }
 
 export function isHttpsRequest(
   request?: SecurityRequestLike | SecurityEventLike,
+  trustProxyHeaders = false,
 ): boolean {
   const normalized = normalizeSecurityRequest(request);
-  const forwardedProto = getRequestHeader(normalized.headers, "x-forwarded-proto");
+  const forwardedProto = trustProxyHeaders
+    ? getRequestHeader(normalized.headers, "x-forwarded-proto")
+    : null;
   if (forwardedProto) {
     return forwardedProto.split(",")[0]?.trim().toLowerCase() === "https";
   }
@@ -82,6 +98,28 @@ export function isHttpsRequest(
   }
 
   return false;
+}
+
+export function isRateLimitPathExcluded(
+  request: SecurityRequestLike | SecurityEventLike,
+  excludePaths: string[],
+): boolean {
+  if (!excludePaths.length) return false;
+  const rawPath = normalizeSecurityRequest(request).url;
+  if (!rawPath) return false;
+
+  let pathname: string;
+  try {
+    pathname = new URL(rawPath, "http://localhost").pathname;
+  } catch {
+    return false;
+  }
+
+  return excludePaths.some((excludedPath) =>
+    excludedPath.endsWith("/")
+      ? pathname.startsWith(excludedPath)
+      : pathname === excludedPath,
+  );
 }
 
 export function resolveResponseTarget(

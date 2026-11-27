@@ -4,7 +4,7 @@ import { SecurityError } from "./errors.js";
 import { applySecurityHeaders } from "./headers.js";
 import { createNitroSecurityPlugin, installSecurity } from "./install.js";
 import { MemoryRateLimitStorage, applyRateLimitHeaders, evaluateRateLimit } from "./rate-limit.js";
-import { extractClientIp, normalizeSecurityRequest, resolveResponseTarget } from "./request.js";
+import { extractClientIp, isRateLimitPathExcluded, normalizeSecurityRequest, resolveResponseTarget } from "./request.js";
 import { resolveSecurityConfig, validateSecurityConfig } from "./defaults.js";
 import type {
   ApplyHeadersOptions,
@@ -110,6 +110,12 @@ export function createSecurity(options: CreateSecurityOptions = {}): SecurityIns
   const storage: RateLimitStorage =
     (config.rateLimit && (config.rateLimit as any).storage) ||
     new MemoryRateLimitStorage();
+  if (config.isProduction && config.rateLimit && storage instanceof MemoryRateLimitStorage) {
+    console.warn(
+      "[AdaptiveJS security] Production is using in-memory rate-limit storage. " +
+      "Limits are per process and reset on restart; configure a shared storage adapter for multiple instances.",
+    );
+  }
 
   // ── applyHeaders ──────────────────────────────────────────────────────────
   function applyHeaders(
@@ -124,13 +130,17 @@ export function createSecurity(options: CreateSecurityOptions = {}): SecurityIns
     request: SecurityRequestLike | SecurityEventLike,
     context: RateLimitContext = {},
   ): Promise<RateLimitResult> {
-    if (!config.rateLimit || config.rateLimit.global === false) {
+    if (
+      !config.rateLimit ||
+      config.rateLimit.global === false ||
+      isRateLimitPathExcluded(request as SecurityEventLike, config.rateLimit.excludePaths)
+    ) {
       // Rate limiting disabled — return a synthetic "always allowed" result.
       return { allowed: true, limit: Infinity, remaining: Infinity, resetAt: 0, retryAfterSeconds: 0 };
     }
 
     const rule = config.rateLimit.global;
-    const ip = context.key ?? extractClientIp(request as SecurityEventLike);
+    const ip = context.key ?? extractClientIp(request as SecurityEventLike, config.trustProxyHeaders);
     const key = `global:${ip}`;
     const result = await evaluateRateLimit(key, rule, storage);
 

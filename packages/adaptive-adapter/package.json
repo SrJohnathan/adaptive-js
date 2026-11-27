@@ -1,0 +1,48 @@
+{
+  "name": "@adaptive-js/adapter",
+  "version": "0.1.0",
+  "description": "Adapters de deploy para o AdaptiveJS (Node, Vercel, Netlify, Cloudflare, Bun, Deno, AWS...) com sistema de plugins",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./presets": {
+      "types": "./dist/presets/index.d.ts",
+      "import": "./dist/presets/index.js"
+    },
+    "./runtime": {
+      "types": "./dist/runtime/handler.d.ts",
+      "import": "./dist/runtime/handler.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch"
+  },
+  "dependencies": {
+    "defu": "^6.1.4",
+    "h3": "^1.13.0",
+    "hookable": "^5.5.3"
+  },
+  "peerDependencies": {
+    "@adaptive-js/runtime": "*",
+    "nitropack": ">=2.9.0",
+    "vinxi": ">=0.4.0"
+  },
+  "peerDependenciesMeta": {
+    "vinxi": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "nitropack": "^2.14.0",
+    "typescript": "^5.6.0"
+  }
+}

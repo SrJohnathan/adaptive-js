@@ -21,7 +21,7 @@ import {
 import { writeServerModulesManifest } from "./esm-rolldown.js";
 import { loadAdaptiveConfig, resolveActionAllowedOrigins } from "./load-adaptive-config.js";
 import { getDevBuildError, renderDevErrorHtml, setDevBuildError } from "./dev-error.js";
-import { createDevHydrationPanelScript } from "./dev-hydration-panel.js";
+import { createDevHydrationPanelScript } from "@adaptive-js/devtools/server";
 import { buildHydrationPayloadHtml } from "@adaptive-js/shared";
 
 const ACTION_PATH = "/_action";
@@ -275,7 +275,7 @@ async function renderSsrErrorPage(event: any, dirs: {
                 route: uri.pathname,
                 params: {},
                 query: {},
-            }) + createDevLiveReloadScript(assetVersion) + createDevHydrationPanelScript(),
+            }) + createDevLiveReloadScript(assetVersion) + createDevHydrationPanelScript(parsed, process.env.DEV_TOOLS_LANGUAGE),
             [],
             [],
             "",
@@ -352,6 +352,10 @@ async function handleSsr(event: any, url: string, dirs: {
         return await renderSsrErrorPage(event, dirs, url, error);
     }
 
+    if (result instanceof Response) {
+        return result;
+    }
+
     if (result?.__type === "redirect") {
         event.res.status = result.status ?? 302;
         event.res.headers.set("location", result.location);
@@ -371,8 +375,8 @@ async function handleSsr(event: any, url: string, dirs: {
         query: (result.query ?? {}) as Record<string, string>,
     });
 
-    const liveReloadScript = createDevLiveReloadScript(assetVersion) + createDevHydrationPanelScript();
     const devError = getDevBuildError();
+    const liveReloadScript = createDevLiveReloadScript(assetVersion) + createDevHydrationPanelScript(devError, process.env.DEV_TOOLS_LANGUAGE);
 
     // Com erro de build a pagina de erro substitui o conteudo da app: o dev
     // precisa ver o erro, nao o build antigo nem um 404 sem contexto.

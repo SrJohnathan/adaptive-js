@@ -9,7 +9,21 @@
 | Production | 300 / min | 60 / min |
 | Development | 1000 / min | 200 / min |
 
-Janela: fixed window (`windowMs`).
+Janela: fixed window (`windowMs`). O limite global é aplicado a todas as rotas e assets.
+
+### Excluir rotas do limite global
+
+Use `excludePaths` para endpoints de saúde ou assets servidos pela aplicação. Um caminho terminado em `/` exclui toda a subárvore; sem `/`, a exclusão é exata.
+
+```ts
+createSecurity({
+  rateLimit: {
+    excludePaths: ["/_adaptive/", "/health"],
+  },
+});
+```
+
+Não coloque endpoints mutáveis ou de autenticação nessa lista.
 
 ---
 
@@ -39,7 +53,7 @@ Em excesso → `SecurityError` com `code: "RATE_LIMIT_EXCEEDED"`, status **429**
 
 ## Storage
 
-Default: **in-memory** (ok para single process / dev).
+Default: **in-memory** (adequado para desenvolvimento ou um único processo). Em produção o pacote avisa quando esse storage está ativo: contadores são locais ao processo e reiniciam com ele. Para múltiplas instâncias, configure storage compartilhado.
 
 Produção multi-instância:
 
@@ -53,6 +67,7 @@ export const security = createSecurity({
   rateLimit: {
     global: { max: 500, windowMs: 60_000 },
     actions: { max: 100, windowMs: 60_000 },
+    excludePaths: ["/_adaptive/", "/health"],
     storage: {
       async increment(key, windowMs) {
         const pipeline = redis.multi();
@@ -72,15 +87,15 @@ Qualquer objeto com `increment(key, windowMs) => { count, resetAt }` serve.
 
 ---
 
-## IP do cliente
+## IP do cliente e proxy
 
-`extractClientIp` olha, nesta ordem:
+Por padrão, `extractClientIp` usa o endereço da conexão (`remoteAddress`) ou o endereço confiável fornecido pelo adapter em `event.context.clientAddress`. Headers encaminhados pelo cliente são ignorados.
 
-1. `X-Forwarded-For` (primeiro hop)
-2. `X-Real-IP`
-3. `CF-Connecting-IP`
+Se a aplicação estiver atrás de um proxy confiável, configure `trustProxyHeaders: true`. Com essa opção, o pacote usa o primeiro IP de `X-Forwarded-For`, com fallback para `CF-Connecting-IP` e `X-Real-IP`. O proxy precisa remover headers encaminhados enviados pelo cliente e escrever os próprios valores; caso contrário, o IP pode ser falsificado. A opção também habilita `X-Forwarded-Proto` para detectar HTTPS e aplicar HSTS.
 
-**Importante:** só confie nesses headers se o edge/proxy estiver configurado corretamente. Caso contrário um cliente pode forjar o IP.
+```ts
+createSecurity({ trustProxyHeaders: true });
+```
 
 ---
 

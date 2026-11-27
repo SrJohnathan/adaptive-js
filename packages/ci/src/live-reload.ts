@@ -48,7 +48,7 @@ export function subscribeLiveReload(res: ServerResponse): void {
     });
 }
 
-/** Chamado após rebuild bem-sucedido. */
+/** Chamado após uma nova build ou quando o servidor precisa exibir um erro de build. */
 export function notifyLiveReload(buildId: string): void {
     console.log(
         "[Adaptive LiveReload] notify:",

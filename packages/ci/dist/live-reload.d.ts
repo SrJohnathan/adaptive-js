@@ -4,7 +4,7 @@ export type LiveReloadPayload = {
     at: number;
 };
 export declare function subscribeLiveReload(res: ServerResponse): void;
-/** Chamado após rebuild bem-sucedido. */
+/** Chamado após uma nova build ou quando o servidor precisa exibir um erro de build. */
 export declare function notifyLiveReload(buildId: string): void;
 export declare function liveReloadClientCount(): number;
 /**

@@ -231,7 +231,10 @@ class RouterState implements Router {
         credentials: "same-origin",
       });
 
-      if (!response.ok) return false;
+      // 404 is a rendered route in Adaptive, not a transport/navigation error.
+      // Keep it inside the SPA so Back/Forward can traverse through not-found
+      // pages without forcing a second navigation to the same URL.
+      if (!response.ok && response.status !== 404) return false;
 
       const contentType = response.headers.get("content-type") ?? "";
       if (!contentType.includes("text/html")) return false;
@@ -313,6 +316,11 @@ class RouterState implements Router {
     if (isSSR()) return;
     const replace = options.replace ?? false;
     const scroll = options.scroll ?? true;
+    const targetUrl = new URL(href, window.location.href);
+
+    // Do not push/re-fetch the same page when a user clicks a link to the
+    // route they are already viewing (for example, the current product in the bag link).
+    if (targetUrl.href === window.location.href) return;
 
     if (replace) {
       window.history.replaceState(null, "", href);

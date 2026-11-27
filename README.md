@@ -3,7 +3,7 @@
 
 # AdaptiveJS
 
-<img src="adaptivejs_chameleon_no_logo.png" width="500" />
+<img src="avatar.png" width="500" />
 
 AdaptiveJS is an experimental TypeScript and TSX framework focused on:
 
@@ -286,7 +286,10 @@ The transform runs in `@adaptive-js/ci` on both server transpile and client (Rol
 For on/off branches that must not remount on every signal tick (for example `count` going `1 → 2 → 3` while the branch stays “on”):
 
 ```tsx
-import { Reveal, signal, init } from "@adaptive-js/web";
+"hydrate";
+
+import { Reveal } from "@adaptive-js/components";
+import { signal, init } from "@adaptive-js/web";
 
 function Panel() {
   init(() => {
@@ -322,9 +325,7 @@ Behavior:
 - `when` stays true while inputs change: **no** remount
 - `when` true → false: real unmount (`init` cleanup), no keep-alive cache
 
-Full documentation (English + Portuguese):
-
-**[packages/web/docs/Reveal.md](https://github.com/SrJohnathan/adaptivejs/blob/master/packages/web/docs/Reveal.md)**
+`Reveal` is exported by `@adaptive-js/components`. The Portuguese guide is available in `site-doc` at `/extensoes#reveal`.
 
 Manual equivalent with keys:
 
@@ -341,12 +342,14 @@ Manual equivalent with keys:
 For decoupled communication between interactive components, AdaptiveJS provides scoped handlers through `createHandler` and `useHandler`.
 
 `createHandler` registers a named callback on the current interactive component.  
-`useHandler` returns a function that broadcasts a payload to every mounted registration with that name. Registrations last for the lifetime of that component and are removed when it unmounts.
+`useHandler` returns a function that broadcasts a payload to every mounted registration with that name. Use both APIs inside `"hydrate"` or `"client"` components so a handler scope is active.
 
 ```tsx
+"hydrate";
+
 import { createHandler, useHandler, signal } from "@adaptive-js/web";
 
-function NotificationPanel() {
+export function NotificationPanel() {
   const [message, setMessage] = signal("Waiting for an event");
 
   createHandler<string>("notification", (nextMessage) => {
@@ -356,7 +359,7 @@ function NotificationPanel() {
   return <p>{() => message()}</p>;
 }
 
-function SaveButton() {
+export function SaveButton() {
   const notify = useHandler<string>("notification");
 
   return (
@@ -374,7 +377,7 @@ export default function Page() {
 }
 ```
 
-Handlers are a **broadcast** mechanism: every mounted component registered with the same name receives the payload. Use a unique, feature-level name to avoid unintended listeners.
+Handlers are a **broadcast** mechanism: every mounted component registered with the same name receives the payload. Use a unique, feature-level name to avoid unintended listeners. Handler scopes are cleaned when a boundary remounts; cleanup of disconnected boundaries is still incomplete in this checkout.
 
 ## Server Actions
 
@@ -508,9 +511,11 @@ export default {
 
 ### Extensions
 
+- `@adaptive-js/components`
 - `@adaptive-js/extension-auth`
-- `@adaptive-js/extension-i18n`
-- `@adaptive-js/extension-lucide-animation-icons`
+- `@adaptive-js/extension-security`
+- `@adaptive-js/extension-i18n` — traduções reativas, fallback, interpolação e loader server-side
+- `@adaptive-js/extension-lucide-animation-icons` — ícones animados, com galeria em `site-doc` na rota `/icones`
 
 ### Scaffold
 
@@ -518,23 +523,17 @@ export default {
 
 ## Creating a new app
 
-```bash
-npm create adaptive-app@latest
-```
-
-Local scaffold in this monorepo:
+The packages are not published yet. Use the local scaffold from this monorepo:
 
 ```bash
-node create-adaptive-app/index.mjs my-app --local
+npm install
+npm run build
+node create-adaptive-app/index.mjs examples/my-app --local
+npm install
+npm run dev --workspace my-app
 ```
 
-Style modes: `tailwind` | `beer` | `none` (one per app).
-
-Optional extensions: `auth`, `i18n`, `icons`.
-
-```bash
-node create-adaptive-app/index.mjs my-app --local --style none --extensions auth,i18n,icons
-```
+The scaffold uses Tailwind 4 and includes an SSR page with a hydrated counter. The `--local` flag points `@adaptive-js/web` and `@adaptive-js/ci` to this checkout with `file:` dependencies.
 
 ## Monorepo scripts
 

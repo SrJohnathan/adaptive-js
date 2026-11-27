@@ -38,6 +38,8 @@ export interface RateLimitRule {
 export interface RateLimitOptions {
   global?: RateLimitRule | false;
   actions?: RateLimitRule | false;
+  /** Paths excluded from the global request limit. A trailing slash excludes that path subtree. */
+  excludePaths?: string[];
   storage?: RateLimitStorage;
 }
 
@@ -66,6 +68,8 @@ export interface CreateSecurityOptions {
   rateLimit?: RateLimitOptions | false;
   actions?: ActionGuardOptions;
   allowedOrigins?: string[];
+  /** Trust forwarded IP/protocol headers only when the app is behind a sanitizing trusted proxy. */
+  trustProxyHeaders?: boolean;
   isProduction?: boolean;
 }
 
@@ -140,9 +144,11 @@ export interface ResolvedSecurityConfig {
   rateLimit: {
     global: RateLimitRule | false;
     actions: RateLimitRule | false;
+    excludePaths: string[];
     storage: RateLimitStorage;
   } | false;
   actions: ActionGuardOptions;
   allowedOrigins: string[] | undefined;
+  trustProxyHeaders: boolean;
   isProduction: boolean;
 }

@@ -83,6 +83,7 @@ export function resolveSecurityConfig(
                     ? options.rateLimit.actions
                     : {}),
                 },
+          excludePaths: options.rateLimit?.excludePaths ?? [],
           storage: options.rateLimit?.storage ?? null!,
         };
 
@@ -103,6 +104,7 @@ export function resolveSecurityConfig(
     rateLimit,
     actions: options.actions ?? {},
     allowedOrigins: normalizeAllowedOrigins(options.allowedOrigins),
+    trustProxyHeaders: options.trustProxyHeaders ?? false,
     isProduction,
   };
 }
@@ -123,6 +125,12 @@ export function validateSecurityConfig(config: ResolvedSecurityConfig): void {
   if (config.rateLimit) {
     validateRateLimitRule(config.rateLimit.global, "rateLimit.global");
     validateRateLimitRule(config.rateLimit.actions, "rateLimit.actions");
+    if (config.rateLimit.excludePaths.some((route) => !route.startsWith("/") || route.includes("?") || route.includes("#"))) {
+      throw new Error("[AdaptiveJS security] rateLimit.excludePaths entries must be absolute paths without query or hash.");
+    }
+  }
+  if (config.actions.rateLimit) {
+    validateRateLimitRule(config.actions.rateLimit, "actions.rateLimit");
   }
 }
 

@@ -1,6 +1,6 @@
 import { SecurityError } from "./errors.js";
 import { applyRateLimitHeaders, evaluateRateLimit } from "./rate-limit.js";
-import { extractClientIp, normalizeSecurityRequest, resolveResponseTarget } from "./request.js";
+import { extractClientIp, getRequestHeader, normalizeSecurityRequest, resolveResponseTarget } from "./request.js";
 /**
  * Guards the `/_action` endpoint with rate limiting.
  *
@@ -13,10 +13,36 @@ import { extractClientIp, normalizeSecurityRequest, resolveResponseTarget } from
  * Throws `SecurityError` with status 429 when a limit is exceeded.
  */
 export async function protectAction(request, config, storage, context = {}) {
+    const normalized = normalizeSecurityRequest(request);
+    const ip = extractClientIp(request, config.trustProxyHeaders);
+    const origin = getRequestHeader(normalized.headers, "origin");
+    const secFetchSite = getRequestHeader(normalized.headers, "sec-fetch-site")?.toLowerCase();
+    if (secFetchSite === "cross-site") {
+        throw new SecurityError("ACTION_GUARD_REJECTED", "Cross-site actions are prohibited.", 403);
+    }
+    if (origin && config.allowedOrigins?.length && secFetchSite !== "same-origin") {
+        let normalizedOrigin = null;
+        try {
+            normalizedOrigin = new URL(origin).origin;
+        }
+        catch {
+            // Invalid Origin values are rejected below.
+        }
+        const host = getRequestHeader(normalized.headers, "x-forwarded-host") ??
+            getRequestHeader(normalized.headers, "host");
+        const hostOriginAllowed = Boolean(normalizedOrigin &&
+            host &&
+            (normalizedOrigin === "http://" + host.split(",")[0].trim() ||
+                normalizedOrigin === "https://" + host.split(",")[0].trim()));
+        if (!normalizedOrigin ||
+            (!hostOriginAllowed && !config.allowedOrigins.includes(normalizedOrigin))) {
+            throw new SecurityError("ACTION_GUARD_REJECTED", config.isProduction
+                ? "The request origin is not allowed."
+                : "The request origin " + origin + " is not allowed.", 403);
+        }
+    }
     if (!config.rateLimit)
         return;
-    const normalized = normalizeSecurityRequest(request);
-    const ip = extractClientIp(request);
     // Resolve response target for rate-limit headers (best-effort).
     const setter = resolveResponseTarget(request);
     const applyHeaders = setter
@@ -37,9 +63,10 @@ export async function protectAction(request, config, storage, context = {}) {
     // ── Per-action rate limit ────────────────────────────────────────────────
     const actionName = context.actionName;
     const moduleId = context.moduleId;
-    if (actionName && config.rateLimit.actions !== false) {
+    const perActionRule = config.actions.rateLimit ?? config.rateLimit.actions;
+    if (actionName && perActionRule !== false) {
         const actionKey = `action:${moduleId ?? "default"}:${actionName}:${ip}`;
-        const actionResult = await evaluateRateLimit(actionKey, config.rateLimit.actions, storage);
+        const actionResult = await evaluateRateLimit(actionKey, perActionRule, storage);
         applyHeaders(actionResult);
         if (!actionResult.allowed) {
             throw new SecurityError("RATE_LIMIT_EXCEEDED", config.isProduction

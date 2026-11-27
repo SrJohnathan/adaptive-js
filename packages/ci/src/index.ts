@@ -7,6 +7,7 @@ import { prepareEnv } from "./env-loader.js";
 import { buildApp, buildAppDev} from "./build.js";
 import { clearDevBuildError, setDevBuildError } from "./dev-error.js";
 import {startAdaptiveDevServer} from "./dev-server.js";
+import { notifyLiveReload } from "./live-reload.js";
 import {FileChange} from "./utilly.js";
 
 import chokidar from "chokidar";
@@ -107,6 +108,9 @@ async function runDev(appDir: string): Promise<void> {
         } catch (error) {
             const parsed = setDevBuildError(error);
             console.error("❌ rebuild failed", parsed?.message ?? error);
+            // Refresh connected pages so the server-rendered error page and
+            // DevTools can show the failed TSX build immediately.
+            notifyLiveReload(`error-${parsed?.at ?? Date.now()}`);
         } finally {
             building = false;
             if (rebuildPending) {

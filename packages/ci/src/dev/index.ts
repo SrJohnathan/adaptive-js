@@ -12,7 +12,7 @@ export {
   subscribeLiveReload,
 } from "../live-reload.js";
 
-export { createDevHydrationPanelScript } from "../dev-hydration-panel.js";
+export { createDevHydrationPanelScript } from "@adaptive-js/devtools/server";
 
 export {
   clearDevBuildError,

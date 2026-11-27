@@ -22,7 +22,7 @@ npm install @adaptive-js/extension-security
 
 ## 2. Constantes compartilhadas
 
-Crie um arquivo único de origens confiáveis. Auth (CSRF) e Security (rate limit / CSP context) devem usar a **mesma lista**.
+Crie um arquivo único de origens confiáveis. Auth usa a lista na validação CSRF e Security a aplica no guard de actions; mantenha as duas configurações alinhadas.
 
 ```ts
 // src/config/origins.ts

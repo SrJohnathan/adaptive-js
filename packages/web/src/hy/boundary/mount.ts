@@ -13,6 +13,10 @@ export function mountClientComponent(root: HTMLElement, Component: (props?: Reco
 export function mountClientComponentBetweenMarkers(start: Comment, end: Comment, Component: (props?: Record<string, any>) => any, props: Record<string, any>): Node[] {
   const parent = start.parentNode;
   if (!parent) return [];
+  // Render first: if the component throws, keep the SSR fallback and its markers
+  // intact so the failure is recoverable and can still be diagnosed.
+  const rendered = renderToDOM(createElement(Component, props));
+  const mounted = rendered.nodeType === Node.DOCUMENT_FRAGMENT_NODE ? Array.from(rendered.childNodes) : [rendered];
   // remove conteúdo SSR entre markers (client-only não preserva)
   let cur = start.nextSibling;
   while (cur && cur !== end) {
@@ -20,8 +24,6 @@ export function mountClientComponentBetweenMarkers(start: Comment, end: Comment,
     parent.removeChild(cur);
     cur = next;
   }
-  const rendered = renderToDOM(createElement(Component, props));
-  const mounted = rendered.nodeType === Node.DOCUMENT_FRAGMENT_NODE ? Array.from(rendered.childNodes) : [rendered];
   parent.insertBefore(rendered, end);
   start.remove();
   end.remove();

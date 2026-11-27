@@ -36,7 +36,7 @@ export function subscribeLiveReload(res) {
         sseClients.delete(res);
     });
 }
-/** Chamado após rebuild bem-sucedido. */
+/** Chamado após uma nova build ou quando o servidor precisa exibir um erro de build. */
 export function notifyLiveReload(buildId) {
     console.log("[Adaptive LiveReload] notify:", buildId, "clients:", sseClients.size);
     const payload = {

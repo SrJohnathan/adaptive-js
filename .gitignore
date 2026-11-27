@@ -7,3 +7,7 @@ dev.log
 .DS_Store
 /examples/**/.adaptivejs/
 /examples/**/dist/
+/extension/**/dist/
+/site-doc/.adaptivejs
+/site-doc/.adaptive-temp
+/site-doc/dist

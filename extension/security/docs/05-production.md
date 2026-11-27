@@ -7,10 +7,11 @@
 - [ ] `createSecurity` com `allowedOrigins` alinhados ao auth
 - [ ] `setSecurityPlugin(security.asNitroPlugin())` no bootstrap
 - [ ] Rate limit storage **Redis** (ou equivalente) em multi-instância
+- [ ] Confirmar aviso de storage em memória ou configurar storage compartilhado
 - [ ] HSTS ativo (HTTPS real)
 - [ ] CSP testada no browser (hydração + scripts de terceiros necessários)
 - [ ] `frameguard` adequado ao produto (deny vs sameorigin)
-- [ ] Proxy confia / sobrescreve `X-Forwarded-For` corretamente
+- [ ] Se estiver atrás de proxy, ativar trustProxyHeaders apenas quando ele sobrescreve os headers encaminhados
 - [ ] Monitorar 429 e ajustar `max` / `windowMs`
 
 ---

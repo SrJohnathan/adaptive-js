@@ -18,7 +18,7 @@ export function applySecurityHeaders(target, config, options = {}) {
         return;
     const { setHeader } = setter;
     const nonce = options.nonce;
-    const isHttps = options.isHttps ?? isHttpsRequest(target);
+    const isHttps = options.isHttps ?? isHttpsRequest(target, config.trustProxyHeaders);
     // X-Frame-Options
     applyFrameguard(setHeader, config.frameguard);
     // Content-Security-Policy

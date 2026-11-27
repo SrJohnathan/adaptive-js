@@ -61,6 +61,7 @@ export function resolveSecurityConfig(options = {}) {
                         ? options.rateLimit.actions
                         : {}),
                 },
+            excludePaths: options.rateLimit?.excludePaths ?? [],
             storage: options.rateLimit?.storage ?? null,
         };
     return {
@@ -78,6 +79,7 @@ export function resolveSecurityConfig(options = {}) {
         rateLimit,
         actions: options.actions ?? {},
         allowedOrigins: normalizeAllowedOrigins(options.allowedOrigins),
+        trustProxyHeaders: options.trustProxyHeaders ?? false,
         isProduction,
     };
 }
@@ -95,6 +97,12 @@ export function validateSecurityConfig(config) {
     if (config.rateLimit) {
         validateRateLimitRule(config.rateLimit.global, "rateLimit.global");
         validateRateLimitRule(config.rateLimit.actions, "rateLimit.actions");
+        if (config.rateLimit.excludePaths.some((route) => !route.startsWith("/") || route.includes("?") || route.includes("#"))) {
+            throw new Error("[AdaptiveJS security] rateLimit.excludePaths entries must be absolute paths without query or hash.");
+        }
+    }
+    if (config.actions.rateLimit) {
+        validateRateLimitRule(config.actions.rateLimit, "actions.rateLimit");
     }
 }
 function validateRateLimitRule(rule, label) {

@@ -1,7 +1,7 @@
 import { applySecurityHeaders } from "./headers.js";
 import { generateNonce } from "./csp.js";
 import { applyRateLimitHeaders, evaluateRateLimit } from "./rate-limit.js";
-import { extractClientIp, resolveResponseTarget } from "./request.js";
+import { extractClientIp, isRateLimitPathExcluded, resolveResponseTarget } from "./request.js";
 import type {
   RateLimitStorage,
   ResolvedSecurityConfig,
@@ -68,11 +68,12 @@ export function installSecurity(
     // Rate limit on every request
     nitro.hooks.hook("request", async (event: SecurityEventLike) => {
       if (!config.rateLimit) return;
+      if (isRateLimitPathExcluded(event, config.rateLimit.excludePaths)) return;
 
       const globalRule = config.rateLimit.global;
       if (globalRule === false) return;
 
-      const ip = extractClientIp(event);
+      const ip = extractClientIp(event, config.trustProxyHeaders);
       const key = `global:${ip}`;
       const result = await evaluateRateLimit(key, globalRule, storage);
 
@@ -117,10 +118,13 @@ export function installSecurity(
 
         applySecurityHeaders(event, config);
         const globalRule = config.rateLimit && config.rateLimit.global;
-        if (globalRule) {
+        if (
+          globalRule &&
+          !(config.rateLimit && isRateLimitPathExcluded(event, config.rateLimit.excludePaths))
+        ) {
           try {
             const result = await evaluateRateLimit(
-              `global:${extractClientIp(event)}`,
+              `global:${extractClientIp(event, config.trustProxyHeaders)}`,
               globalRule,
               storage,
             );
@@ -175,3 +179,4 @@ export function createNitroSecurityPlugin(
     },
   };
 }
+

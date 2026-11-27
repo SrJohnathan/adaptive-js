@@ -72,7 +72,7 @@ export const security = createSecurity({
 });
 ```
 
-A `allowedOrigins` que o auth usa para validar CSRF e a que o security usa para rate limiting seguem a mesma fonte de verdade — basta extrair a lista para uma constante compartilhada.
+A mesma lista de origens pode ser compartilhada entre Auth e Security. Auth aplica a validação CSRF; security.protectAction() também rejeita um header Origin inválido ou fora da lista. A Security preserva o comportamento do runtime: uma origem same-origin passa, e a ausência de Origin continua sob responsabilidade da política de server actions.
 
 ---
 
@@ -267,10 +267,17 @@ const security = createSecurity({
   rateLimit: {
     global:  { max: 300, windowMs: 60_000 }, // por IP, todas as rotas
     actions: { max: 60,  windowMs: 60_000 }, // por IP, endpoint /_action
+    excludePaths: ["/_adaptive/", "/health"], // prefixo com / final; ou rota exata
+  },
+  // Limite adicional por IP + nome da action (opcional)
+  actions: {
+    rateLimit: { max: 20, windowMs: 60_000 },
   },
 
-  // Origens confiáveis (compartilhar com extension-auth)
+  // Compartilhar com extension-auth; também validado por protectAction()
   allowedOrigins: ["https://app.example.com"],
+  // Ative só atrás de proxy confiável que remove headers enviados pelo cliente
+  trustProxyHeaders: false,
 
   // Sobrescreve detecção automática de process.env.NODE_ENV
   isProduction: true,
@@ -296,7 +303,7 @@ Sem nenhuma opção, `createSecurity()` aplica:
 | Rate limit global | 300 req/min por IP (prod) |
 | Rate limit `/_action` | 60 req/min por IP (prod) |
 
-Em desenvolvimento os limites sobem para 1000/200 req/min e HSTS é desligado.
+O limite global cobre todas as rotas, exceto excludePaths. Em desenvolvimento os limites sobem para 1000/200 req/min e HSTS é desligado.
 
 ---
 
@@ -358,6 +365,8 @@ export const security = createSecurity({
   },
 });
 ```
+
+Em produção, o pacote avisa se o rate limit estiver usando armazenamento em memória. Esse modo é por processo e reinicia com o servidor; em múltiplas instâncias, configure Redis ou outro storage compartilhado.
 
 ### Desabilitar proteções explicitamente
 

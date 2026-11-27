@@ -1,6 +1,0 @@
-[build]
-command = "npm install && npm run build:netlify"
-publish = ".adaptivejs/output/netlify"
-
-[functions]
-directory = ".adaptivejs/output/netlify/server"

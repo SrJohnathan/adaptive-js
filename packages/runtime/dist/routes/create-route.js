@@ -84,6 +84,9 @@ export async function createRouter(url, routes = [], options) {
         request: options?.request,
         appendSetCookie: (header) => setCookies.push(header)
     });
+    if (element instanceof Response) {
+        return element;
+    }
     // 🔥 intercepta redirect
     if (element?.__type === "redirect") {
         return element;
@@ -142,6 +145,9 @@ async function renderNotFoundResponse(options) {
         request,
         appendSetCookie: (header) => setCookies.push(header),
     });
+    if (element instanceof Response) {
+        return element;
+    }
     if (element?.__type === "redirect") {
         return element;
     }

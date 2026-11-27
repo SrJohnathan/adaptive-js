@@ -1,0 +1,14 @@
+{
+  "name": "@adaptive-js/devtools",
+  "version": "0.0.1",
+  "description": "Development diagnostics for AdaptiveJS applications.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./server": { "types": "./dist/hydration-panel.d.ts", "import": "./dist/hydration-panel.js" }
+  },
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "license": "MIT"
+}

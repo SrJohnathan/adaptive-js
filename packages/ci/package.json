@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@adaptive-js/core": "0.0.1",
+    "@adaptive-js/devtools": "0.0.1",
     "@adaptive-js/runtime": "0.0.1",
     "@adaptive-js/shared": "0.0.1",
     "@adaptive-js/jsx": "0.0.1",

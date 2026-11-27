@@ -12,10 +12,10 @@ export function normalizeSecurityRequest(input) {
                 event.headers,
             method: event.method ?? event.req?.method ?? event.node?.req?.method,
             url: event.path ?? event.req?.url ?? event.node?.req?.url,
-            remoteAddress: event.req?.remoteAddress ??
+            remoteAddress: event.context?.clientAddress ??
+                event.req?.remoteAddress ??
                 event.node?.req?.socket?.remoteAddress ??
-                event.req?.socket?.remoteAddress ??
-                event.context?.clientAddress,
+                event.req?.socket?.remoteAddress,
         };
     }
     if ("headers" in input || "method" in input || "url" in input) {
@@ -38,13 +38,28 @@ export function getRequestHeader(headers, name) {
         headers[name.toUpperCase()];
     return Array.isArray(val) ? val[0] ?? null : val ?? null;
 }
-export function extractClientIp(request) {
+export function extractClientIp(request, trustProxyHeaders = false) {
     const normalized = normalizeSecurityRequest(request);
+    const trustedAdapterAddress = request?.context?.clientAddress?.trim();
+    if (trustedAdapterAddress)
+        return trustedAdapterAddress;
+    if (trustProxyHeaders) {
+        const forwardedFor = getRequestHeader(normalized.headers, "x-forwarded-for");
+        const forwardedIp = forwardedFor?.split(",")[0]?.trim();
+        if (forwardedIp)
+            return forwardedIp;
+        const proxyIp = getRequestHeader(normalized.headers, "cf-connecting-ip") ??
+            getRequestHeader(normalized.headers, "x-real-ip");
+        if (proxyIp?.trim())
+            return proxyIp.trim();
+    }
     return normalized.remoteAddress?.trim() || "unknown";
 }
-export function isHttpsRequest(request) {
+export function isHttpsRequest(request, trustProxyHeaders = false) {
     const normalized = normalizeSecurityRequest(request);
-    const forwardedProto = getRequestHeader(normalized.headers, "x-forwarded-proto");
+    const forwardedProto = trustProxyHeaders
+        ? getRequestHeader(normalized.headers, "x-forwarded-proto")
+        : null;
     if (forwardedProto) {
         return forwardedProto.split(",")[0]?.trim().toLowerCase() === "https";
     }
@@ -58,6 +73,23 @@ export function isHttpsRequest(request) {
         }
     }
     return false;
+}
+export function isRateLimitPathExcluded(request, excludePaths) {
+    if (!excludePaths.length)
+        return false;
+    const rawPath = normalizeSecurityRequest(request).url;
+    if (!rawPath)
+        return false;
+    let pathname;
+    try {
+        pathname = new URL(rawPath, "http://localhost").pathname;
+    }
+    catch {
+        return false;
+    }
+    return excludePaths.some((excludedPath) => excludedPath.endsWith("/")
+        ? pathname.startsWith(excludedPath)
+        : pathname === excludedPath);
 }
 export function resolveResponseTarget(target) {
     const event = target;

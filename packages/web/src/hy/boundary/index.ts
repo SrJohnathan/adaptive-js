@@ -37,6 +37,11 @@ export function hydrateClientComponents(moduleId: string, exportsMap: Record<str
   runWhenDomReady(() => hydrateSafely(moduleId, exportsMap));
 }
 
+function reportDevtoolsBoundary(detail: Record<string, unknown>) {
+  if (typeof window === "undefined" || (window as any).__ADAPTIVE_DEVTOOLS__ !== true) return;
+  try { window.dispatchEvent(new CustomEvent("adaptive:devtools", { detail: { type: "boundary:ready", timestamp: Date.now(), route: window.location.pathname + window.location.search, ...detail } })); } catch {}
+}
+
 function hydrateSafely(moduleId: string, exportsMap: Record<string, any>) {
   try {
     hydrateClientComponentsNow(moduleId, exportsMap);
@@ -102,6 +107,7 @@ function hydrateClientComponentsNow(moduleId: string, exportsMap: Record<string,
       if (boundary.mode === CLIENT_BOUNDARY_MODE_HYDRATE) return hydrateExistingComponentBetweenMarkers(boundary.start, boundary.end, Component, props, boundary.boundaryId);
       return [];
     }));
+    reportDevtoolsBoundary({ moduleId, exportName: boundary.exportName, mode: boundary.mode, boundaryId: boundary.boundaryId });
     clientBoundaryScopes.set(boundary.start, {
       scope: nextScope, handlerScope: nextHandlerScope,
       isConnected: () => mountedNodes.length > 0 ? mountedNodes.some((n) => n.isConnected) : Boolean(document.body?.isConnected),
@@ -132,6 +138,7 @@ function hydrateClientComponentsNow(moduleId: string, exportsMap: Record<string,
       if (mode === CLIENT_BOUNDARY_MODE_HYDRATE) return hydrateExistingComponent(node, Component, props, boundaryId);
       return [];
     }));
+    reportDevtoolsBoundary({ moduleId, exportName, mode, boundaryId, boundaryIdSource: "element" });
     clientBoundaryScopes.set(node, {
       scope: nextScope, handlerScope: nextHandlerScope,
       isConnected: () => mountedNodes.length > 0 ? mountedNodes.some((c) => c.isConnected) : node.isConnected,

@@ -23,7 +23,7 @@ createSecurity({
 ```
 
 Auth usa a lista para **CSRF (Origin)**.  
-Security usa para contexto de configuração / consistência documental e futuros guards.  
+Security usa a lista no guard de actions, como defesa em profundidade.  
 Manter listas diferentes é a forma mais rápida de criar bugs “só em prod”.
 
 ---
