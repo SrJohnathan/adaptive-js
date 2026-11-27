@@ -7,6 +7,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const templateDir = path.join(__dirname, "template");
 const monorepoRoot = path.resolve(__dirname, "..");
 
+// Kept in sync with packages/web and packages/ci by scripts/check-packages.mjs.
+const WEB_VERSION = "0.0.1";
+const CI_VERSION = "0.0.1";
+
 const args = process.argv.slice(2);
 const projectName = args.find((arg) => !arg.startsWith("--"));
 const localMode = args.includes("--local");
@@ -51,8 +55,8 @@ console.log("  npm run dev");
 function createReplacements(targetDir) {
   const replacements = {
     __APP_NAME__: appName,
-    __WEB_DEP__: "^0.0.1",
-    __CI_DEP__: "^0.0.1",
+    __WEB_DEP__: `^${WEB_VERSION}`,
+    __CI_DEP__: `^${CI_VERSION}`,
     __ADAPTIVE_DEV__: "adaptive dev .",
     __ADAPTIVE_BUILD__: "adaptive build .",
   };

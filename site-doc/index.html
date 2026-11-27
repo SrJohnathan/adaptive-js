@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <!--adaptive-head-->
+    <title>AdaptiveJS — Documentação</title>
+    <meta name="description" content="Documentação do AdaptiveJS: SSR, hidratação DOM-first, reatividade granular, rotas por arquivos e server actions." />
+    <script>
+      (() => {
+        const normalize = (value) => {
+          const locale = String(value || "").trim().replace(/_/g, "-").toLowerCase();
+          return locale === "pt" || locale.startsWith("pt-") ? "pt-br" : locale === "en" || locale.startsWith("en-") ? "en" : null;
+        };
+        const params = new URLSearchParams(window.location.search);
+        let locale = normalize(params.get("lang")) || normalize(params.get("locale"));
+        if (!locale) {
+          const cookie = document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith("adaptive_docs_locale="));
+          if (cookie) {
+            try { locale = normalize(decodeURIComponent(cookie.slice("adaptive_docs_locale=".length))); } catch { locale = null; }
+          }
+        }
+        if (!locale) {
+          locale = (navigator.languages || [navigator.language]).map(normalize).find(Boolean) || "pt-br";
+        }
+        document.documentElement.lang = locale;
+        const english = locale === "en";
+        document.title = english ? "AdaptiveJS — Documentation" : "AdaptiveJS — Documentação";
+        document.querySelector('meta[name="description"]')?.setAttribute("content", english
+          ? "AdaptiveJS documentation: SSR, DOM-first hydration, fine-grained reactivity, file-based routes and server actions."
+          : "Documentação do AdaptiveJS: SSR, hidratação DOM-first, reatividade granular, rotas por arquivos e server actions.");
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <!--hydration-script-->
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+  </body>
+</html>

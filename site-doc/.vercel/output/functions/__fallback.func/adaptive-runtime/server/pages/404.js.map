@@ -1,0 +1,11 @@
+{
+  "mappings": "AAAA,SAAS,YAAY;AACrB,SAAS,iBAAiB;AAC1B,SAAS,gBAAgB,oBAAoB;;AAE7C,SAAS,eAAe;CACtB,MAAM,IAAI,gBAAgB,CAAC;CAE3B,OACE,qBAAC,WAAD;EAAW,aAAY;YACrB,qBAAC,WAAD;GAAS,WAAU;aACjB,sBAAC,OAAD;IACE,qBAAC,KAAD;KAAG,WAAU;eAAoE;KAAY;IAC7F,qBAAC,MAAD;KAAI,WAAU;eAAoE,EAAE;KAAW;IAC/F,qBAAC,KAAD;KAAG,WAAU;eAAsD,EAAE;KAAgB;IACrF,sBAAC,OAAD;KAAK,WAAU;eAAf,CACE,sBAAC,KAAD;MAAG,MAAK;MAAI,WAAU;gBAAtB;OAAmH,EAAE;OAAK;OAAC,qBAAC,MAAD;QAAM,MAAK;QAAc,MAAM;QAAM;OAAI;SACpK,qBAAC,KAAD;MAAG,MAAK;MAAO,WAAU;gBAAmH,EAAE;MAAQ,EAClJ;;IACF;GACE;EACA;;AAIhB,eAAe,aAAa,cAAc;CAAE,MAAM;CAAY,QAAQ;CAAK,CAAC",
+  "names": [],
+  "sources": [
+    "C:\\Users\\johna\\RustroverProjects\\adaptive-js\\site-doc\\src\\pages\\404.tsx"
+  ],
+  "version": 3,
+  "sourcesContent": [
+    "import { Icon } from \"../components/icon\";\nimport { SiteShell } from \"../components/site-shell\";\nimport { useDocsContent, withDocsI18n } from \"../i18n\";\n\nfunction NotFoundPage() {\n  const c = useDocsContent().notFound;\n\n  return (\n    <SiteShell currentPath=\"\">\n      <section className=\"doc-grid flex min-h-[65vh] items-center justify-center rounded-[2rem] border border-outline bg-surface-container px-6 py-16 text-center\">\n        <div>\n          <p className=\"font-mono text-sm font-bold uppercase tracking-[0.18em] text-leaf\">HTTP 404</p>\n          <h1 className=\"mt-4 text-4xl font-bold tracking-[-0.045em] text-ink sm:text-5xl\">{c.title}</h1>\n          <p className=\"mx-auto mt-4 max-w-md text-sm leading-7 text-muted\">{c.description}</p>\n          <div className=\"mt-8 flex flex-wrap justify-center gap-3\">\n            <a href=\"/\" className=\"inline-flex items-center gap-2 rounded-xl bg-forest px-5 py-3 text-sm font-bold text-lime\">{c.home} <Icon name=\"arrow-right\" size={15} /></a>\n            <a href=\"/api\" className=\"inline-flex items-center gap-2 rounded-xl border border-outline bg-surface px-5 py-3 text-sm font-bold text-ink\">{c.api}</a>\n          </div>\n        </div>\n      </section>\n    </SiteShell>\n  );\n}\n\nexport default withDocsI18n(NotFoundPage, { page: \"notFound\", status: 404 });\n"
+  ]
+}

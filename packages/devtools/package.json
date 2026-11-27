@@ -2,13 +2,48 @@
   "name": "@adaptive-js/devtools",
   "version": "0.0.1",
   "description": "Development diagnostics for AdaptiveJS applications.",
+  "keywords": [
+    "adaptive-js",
+    "devtools",
+    "hydration",
+    "debugging"
+  ],
+  "author": "Antonio Johnathan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git",
+    "directory": "packages/devtools"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js/tree/main/packages/devtools#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
-    "./server": { "types": "./dist/hydration-panel.d.ts", "import": "./dist/hydration-panel.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/hydration-panel.d.ts",
+      "import": "./dist/hydration-panel.js"
+    }
   },
-  "scripts": { "build": "tsc -p tsconfig.json" },
-  "license": "MIT"
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

@@ -86,7 +86,7 @@ const MESSAGES: Record<DevtoolsLanguage, Record<string, string>> = {
 
 export function createDevHydrationPanelScript(
   initialError?: DevtoolsBuildError | null,
-  requestedLanguage = "en",
+  requestedLanguage = "ptbr",
 ): string {
     const language: DevtoolsLanguage = requestedLanguage.trim().toLowerCase() === "ptbr" ? "ptbr" : "en";
     const messages = JSON.stringify(MESSAGES[language]).replace(/</g, "\\u003c");
@@ -204,6 +204,7 @@ export function createDevHydrationPanelScript(
     });
     box.querySelector("[data-adaptive-hydration-clear]").addEventListener("click", () => {
       items.length = 0;
+      open = false;
       render();
     });
     box.addEventListener("click", (ev) => {
@@ -366,8 +367,9 @@ export function createDevHydrationPanelScript(
     });
   });
   const startPanel = () => {
+    // The panel is lazy: nothing is added to the page until there is a real
+    // error, mismatch, or active boundary to report.
     if (INITIAL_ERROR) addItem("build-error", INITIAL_ERROR);
-    else { ensureDom(); render(); }
   };
   if (document.body) startPanel();
   else document.addEventListener("DOMContentLoaded", startPanel, { once: true });

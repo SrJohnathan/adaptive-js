@@ -1,18 +1,43 @@
 {
   "name": "adaptive-js",
   "version": "1.0.0",
-  "description": "",
+  "description": "Monorepo for AdaptiveJS: SSR, DOM-first hydration, and fine-grained reactivity.",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "npm run build --workspaces",
+    "build": "node scripts/build-workspaces.mjs",
+    "build:publish": "node scripts/build-workspaces.mjs --publishable",
+    "clean": "node scripts/clean-workspaces.mjs",
+    "check:packages": "node scripts/check-packages.mjs",
     "lint": "oxlint packages",
     "lint:fix": "oxlint packages --fix",
+    "pretest": "node -e \"require('node:fs').rmSync('dist-test',{recursive:true,force:true})\"",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/*.test.js",
-    "test:watch": "node --test --watch dist-test/*.test.js"
+    "test:watch": "node --test --watch dist-test/*.test.js",
+    "release:dry": "node scripts/npm-release.mjs --dry-run",
+    "release": "node scripts/npm-release.mjs"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "adaptive-js",
+    "ssr",
+    "hydration",
+    "reactivity",
+    "typescript",
+    "jsx"
+  ],
+  "author": "Antonio Johnathan",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "workspaces": [
     "packages/*",
     "examples/*",

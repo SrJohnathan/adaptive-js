@@ -1,0 +1,25 @@
+{
+  "name": "@adaptive-js/site-doc",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../packages/ci/dist/index.js dev .",
+    "build": "node ../packages/ci/dist/index.js build . --preset vercel",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@adaptive-js/ci": "file:../packages/ci",
+    "@adaptive-js/extension-i18n": "file:../extension/i18n",
+    "@adaptive-js/extension-lucide-animation-icons": "file:../extension/lucide-animation-icons",
+    "@adaptive-js/web": "file:../packages/web"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "@tailwindcss/postcss": "^4.1.7",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^6.0.3"
+  },
+  "license": "MIT"
+}

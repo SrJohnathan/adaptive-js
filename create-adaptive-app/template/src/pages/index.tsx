@@ -1,5 +1,35 @@
 import Counter from "../components/counter";
 
+/**
+ * Metadados de compartilhamento da home.
+ * O AdaptiveJS injeta estas tags no <head> (via <!--adaptive-head-->):
+ * title, description, og:* e twitter:*.
+ * Para usar imagem, coloque o arquivo em public/og-image.png e adicione
+ * `image: "/og-image.png"` (ou a URL absoluta) nos dois objetos abaixo.
+ */
+export const metadata = {
+  title: "__APP_NAME__ · AdaptiveJS",
+  description:
+    "Aplicação AdaptiveJS com SSR, hidratação DOM-first, reatividade granular e Tailwind 4.",
+  siteName: "__APP_NAME__",
+  locale: "pt_BR",
+  type: "website",
+  openGraph: {
+    title: "__APP_NAME__ · AdaptiveJS",
+    description:
+      "Aplicação AdaptiveJS com SSR, hidratação DOM-first, reatividade granular e Tailwind 4.",
+    siteName: "__APP_NAME__",
+    locale: "pt_BR",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "__APP_NAME__ · AdaptiveJS",
+    description:
+      "Aplicação AdaptiveJS com SSR, hidratação DOM-first, reatividade granular e Tailwind 4.",
+  },
+};
+
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#f6f7f2] px-5 py-10 text-[#17231d] sm:px-8 sm:py-16">

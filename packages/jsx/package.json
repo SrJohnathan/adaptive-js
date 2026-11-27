@@ -2,10 +2,26 @@
   "name": "@adaptive-js/jsx",
   "version": "0.0.1",
   "description": "JSX runtime and TSX typing surface for AdaptiveJS.",
+  "keywords": [
+    "adaptive-js",
+    "jsx",
+    "tsx",
+    "runtime"
+  ],
+  "author": "Antonio Johnathan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git",
+    "directory": "packages/jsx"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js/tree/main/packages/jsx#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -20,10 +36,17 @@
       "import": "./dist/jsx-dev-runtime.js"
     }
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build"
   },
-  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "publishConfig": {
     "access": "public"
   },

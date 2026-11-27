@@ -2,19 +2,40 @@
   "name": "@adaptive-js/create-adaptive-app",
   "version": "0.1.8",
   "description": "Scaffold a local AdaptiveJS application with Tailwind 4.",
+  "keywords": [
+    "adaptive-js",
+    "create",
+    "scaffold",
+    "starter",
+    "template"
+  ],
+  "author": "Antonio Johnathan",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git",
+    "directory": "create-adaptive-app"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js/tree/main/create-adaptive-app#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
   "type": "module",
   "bin": {
     "create-adaptive-app": "./index.mjs"
-  },
-  "scripts": {
-    "build": "node --check index.mjs",
-    "typecheck": "node --check index.mjs"
   },
   "files": [
     "index.mjs",
     "template"
   ],
+  "scripts": {
+    "build": "node --check index.mjs",
+    "typecheck": "node --check index.mjs",
+    "prepublishOnly": "node --check index.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "publishConfig": {
     "access": "public"
   }

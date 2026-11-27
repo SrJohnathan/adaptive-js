@@ -2,6 +2,24 @@
   "name": "@adaptive-js/ci",
   "version": "0.0.1",
   "description": "Build and development tooling for AdaptiveJS applications.",
+  "keywords": [
+    "adaptive-js",
+    "build",
+    "dev-server",
+    "bundler",
+    "cli"
+  ],
+  "author": "Antonio Johnathan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git",
+    "directory": "packages/ci"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js/tree/main/packages/ci#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -18,14 +36,22 @@
       "import": "./dist/dev/index.js"
     }
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build"
   },
-  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
+    "@adaptive-js/adapter": "0.1.0",
     "@adaptive-js/core": "0.0.1",
     "@adaptive-js/devtools": "0.0.1",
     "@adaptive-js/runtime": "0.0.1",
@@ -34,7 +60,8 @@
     "oxc-transform": "^0.128.0",
     "rolldown": "^1.2.6",
     "chokidar": "^5.0.0",
-    "h3": "^2.0.1-rc.21"
+    "h3": "^2.0.1-rc.21",
+    "@adaptive-js/web": "0.0.1"
   },
   "devDependencies": {
     "@types/node": "^25.6.0",

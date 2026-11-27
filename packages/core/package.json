@@ -2,21 +2,43 @@
   "name": "@adaptive-js/core",
   "version": "0.0.1",
   "description": "Core SSR, routing and framework primitives for AdaptiveJS.",
+  "keywords": [
+    "adaptive-js",
+    "core",
+    "ssr",
+    "jsx"
+  ],
+  "author": "Antonio Johnathan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "publishConfig": {
     "access": "public"
   },
-  "license": "MIT",
   "dependencies": {
     "@adaptive-js/shared": "0.0.1",
-    "@adaptive-js/jsx": "0.0.1",
-    "fast-glob": "^3.3.3"
-
+    "@adaptive-js/jsx": "0.0.1"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

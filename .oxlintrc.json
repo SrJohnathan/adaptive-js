@@ -19,7 +19,6 @@
     "typescript/ban-ts-comment": "warn",
     "typescript/no-non-null-assertion": "off",
     "unicorn/no-null": "off",
-    "unicorn/prevent-abbreviations": "off",
     "unicorn/filename-case": "off",
     "import/no-cycle": "warn",
     "import/no-self-import": "error",

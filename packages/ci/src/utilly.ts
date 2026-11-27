@@ -9,25 +9,57 @@
 
 import path from "node:path";
 import {existsSync} from "node:fs";
-import {Plugin} from "rolldown";
+import type {Plugin} from "rolldown";
 import fs from "node:fs/promises";
+import type {CliArgs} from "./types.js";
 
 export type FileChange = {
     eventType: "rename" | "change";
     filePath: string;
 };
 
-export function parseCliArgs(args:any) {
+export const presetMap: Record<string, string> = {
+    node: "node-server",
+    "node-server": "node-server",
+    "node-cluster": "node-cluster",
+    bun: "bun",
+    deno: "deno-server",
+    "deno-server": "deno-server",
+    vercel: "vercel",
+    "vercel-edge": "vercel-edge",
+    netlify: "netlify",
+    "netlify-edge": "netlify-edge",
+    cloudflare: "cloudflare-pages",
+    "cloudflare-pages": "cloudflare-pages",
+    "cloudflare-module": "cloudflare-module",
+    lambda: "aws-lambda",
+    "aws-lambda": "aws-lambda",
+    azure: "azure-functions",
+    "azure-functions": "azure-functions",
+};
+
+export function parseCliArgs(args: string[]): CliArgs {
     let targetDir = process.cwd();
-    let preset = null;
+    let preset: string | undefined;
     let staticBuild = false;
+
+    const setPreset = (value: string) => {
+        const normalized = presetMap[value] ?? value;
+        if (preset && preset !== normalized) {
+            throw new Error(`Conflicting presets: "${preset}" and "${normalized}".`);
+        }
+        preset = normalized;
+    };
 
     for (let index = 0; index < args.length; index += 1) {
         const arg = args[index];
 
-        if (arg === "--preset") {
-            preset = args[index + 1] ?? null;
-            index += 1;
+        if (arg === "--preset" || arg.startsWith("--preset=")) {
+            const value = arg === "--preset" ? args[++index] : arg.slice("--preset=".length);
+            if (!value || value.startsWith("--")) {
+                throw new Error("--preset requires a preset name.");
+            }
+            setPreset(value);
             continue;
         }
 
@@ -36,24 +68,18 @@ export function parseCliArgs(args:any) {
             continue;
         }
 
-        if (!arg.startsWith("--")) {
-            targetDir = path.resolve(arg);
+        if (arg.startsWith("--")) {
+            const shortcut = presetMap[arg.slice(2)];
+            if (!shortcut) throw new Error(`Unknown option "${arg}".`);
+            setPreset(shortcut);
+            continue;
         }
+
+        targetDir = path.resolve(arg);
     }
 
-    return {
-        targetDir,
-        preset,
-        staticBuild,
-    };
+    return { targetDir, preset, staticBuild };
 }
-
-export const presetMap: Record<string, string> = {
-    node: "node-server",
-    vercel: "vercel",
-    netlify: "netlify",
-
-};
 
 
 /**

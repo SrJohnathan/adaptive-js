@@ -1,7 +1,24 @@
 {
   "name": "@adaptive-js/ssr",
   "version": "0.0.1",
-  "description": "Shared runtime helpers used across AdaptiveJS packages.",
+  "description": "Server-side rendering primitives for AdaptiveJS.",
+  "keywords": [
+    "adaptive-js",
+    "ssr",
+    "server-rendering",
+    "html"
+  ],
+  "author": "Antonio Johnathan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git",
+    "directory": "packages/ssr"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js/tree/main/packages/ssr#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -11,18 +28,23 @@
       "import": "./dist/index.js"
     }
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build"
   },
-  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
     "@adaptive-js/shared": "0.0.1",
     "@adaptive-js/jsx": "0.0.1"
-
-
   },
   "devDependencies": {
     "typescript": "^6.0.3",

@@ -1,0 +1,67 @@
+{
+  "components/reactivity-playground": {
+    "script": "/_adaptive/assets/entry-BINLtrNG.js",
+    "styles": [],
+    "global": false
+  },
+  "components/reactivity-showcase": {
+    "script": "/_adaptive/assets/entry-BK0Px_tu.js",
+    "styles": [],
+    "global": false
+  },
+  "components/search-palette": {
+    "script": "/_adaptive/assets/entry-BMxVEd9D.js",
+    "styles": [],
+    "global": false
+  },
+  "components/language-switcher": {
+    "script": "/_adaptive/assets/entry-C2nf_Cqr.js",
+    "styles": [],
+    "global": false
+  },
+  "components/copy-button": {
+    "script": "/_adaptive/assets/entry-CMHu9x8d.js",
+    "styles": [],
+    "global": false
+  },
+  "components/icon": {
+    "script": "/_adaptive/assets/entry-CbwWXfMY.js",
+    "styles": [],
+    "global": false
+  },
+  "components/directive-demo": {
+    "script": "/_adaptive/assets/entry-Cpy6KBla.js",
+    "styles": [],
+    "global": false
+  },
+  "components/handler-demo-interactive": {
+    "script": "/_adaptive/assets/entry-D6ZZ_2Kw.js",
+    "styles": [],
+    "global": false
+  },
+  "components/mobile-nav": {
+    "script": "/_adaptive/assets/entry-DJtuZFuu.js",
+    "styles": [],
+    "global": false
+  },
+  "components/i18n-demo": {
+    "script": "/_adaptive/assets/entry-DUjAvRWn.js",
+    "styles": [],
+    "global": false
+  },
+  "components/counter-demo": {
+    "script": "/_adaptive/assets/entry-LmjNs1QD.js",
+    "styles": [],
+    "global": false
+  },
+  "components/lucide-icons-showcase": {
+    "script": "/_adaptive/assets/entry-SqK_OJ4b.js",
+    "styles": [],
+    "global": false
+  },
+  "components/action-demo": {
+    "script": "/_adaptive/assets/entry-zGiYCMMJ.js",
+    "styles": [],
+    "global": false
+  }
+}

@@ -15,3 +15,7 @@ const devtools = openAdaptiveDevtools({ maxEvents: 300 });
 The panel reports `hydrate` and `client` boundaries, hydration mismatches, and hydration errors. `connectAdaptiveDevtools()` provides the same bounded event history without creating UI; subscribe to it to build a custom inspector.
 
 The runtime emits boundary events only while at least one devtools connection is active. Hydration mismatch and error events are also available through the runtime's existing browser events.
+
+## Hydration panel language
+
+The dev hydration panel ships with Portuguese (`ptbr`) and English (`en`) copy and defaults to Portuguese. Set `DEV_TOOLS_LANGUAGE=en` in the dev server environment to switch it to English.

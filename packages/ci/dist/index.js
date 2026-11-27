@@ -6,6 +6,7 @@ import { buildApp, buildAppDev } from "./build.js";
 import { clearDevBuildError, setDevBuildError } from "./dev-error.js";
 import { startAdaptiveDevServer } from "./dev-server.js";
 import { notifyLiveReload } from "./live-reload.js";
+import { parseCliArgs } from "./utilly.js";
 import chokidar from "chokidar";
 const command = process.argv[2];
 const parsedArgs = parseCliArgs(process.argv.slice(3));
@@ -25,22 +26,25 @@ switch (command) {
         await runProduction(targetDir);
         break;
     default:
-        console.error("Usage: adaptive <dev|build|preview|run|start> [appDir]");
+        console.error("Usage: adaptive <dev|build|preview|run|start> [appDir] [--preset <preset>]");
         process.exit(1);
 }
-function parseCliArgs(args) {
-    let targetDir = process.cwd();
-    for (const arg of args) {
-        if (!arg.startsWith("--")) {
-            targetDir = path.resolve(arg);
-        }
-    }
-    return { targetDir };
-}
 async function runBuild(appDir, args) {
+    if (args.staticBuild) {
+        throw new Error("[adaptive] --static is not supported yet. Use a deployment preset.");
+    }
     await prepareEnv(appDir, "production");
     process.env.ADAPTIVE_ASSET_BASE = "/_adaptive";
     await buildApp(appDir, { dev: false });
+    const detectedPreset = process.env.ADAPTIVE_PRESET
+        || process.env.VERCEL
+        || process.env.NETLIFY
+        || process.env.CF_PAGES
+        || process.env.AWS_LAMBDA_FUNCTION_NAME;
+    if (args.preset || detectedPreset) {
+        const { buildAdaptive } = await import("@adaptive-js/adapter");
+        await buildAdaptive({ appDir, preset: args.preset });
+    }
 }
 async function runPreview(appDir) {
     await prepareEnv(appDir, "production");

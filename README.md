@@ -177,6 +177,111 @@ It does not need `"client"` or `export {}`.
 
 Official global stylesheet for the app (plain CSS or Tailwind when the app chooses that path).
 
+### Page metadata — `generateMetadata`
+
+Each page in `src/pages` can export a **`generateMetadata`** function (or a static `metadata` object) that the server calls at render time. The return value is turned into `<head>` tags: `<title>`, `<meta name="description">`, Open Graph (`og:*`), Twitter Card, `canonical`, etc.
+
+```tsx
+// src/pages/index.tsx
+import type { AdaptiveMetadata, AdaptiveMetadataContext } from "@adaptive-js/shared";
+
+export function generateMetadata({
+  url,
+  pathname,
+  params,
+  query,
+}: AdaptiveMetadataContext): AdaptiveMetadata {
+  // query.lang / query.locale lets you localize titles & descriptions
+  const lang = String(query.lang ?? query.locale ?? "").toLowerCase();
+  const copy = lang.startsWith("en") ? EN : PT_BR;
+
+  const origin = process.env.SITE_URL ?? new URL(url).origin;
+  const image = `${origin}/og-image.png`;
+
+  return {
+    title: copy.title,
+    description: copy.description,
+    image,
+    canonical: `${origin}${pathname}`,
+    siteName: "My App",
+    locale: lang.startsWith("en") ? "en_US" : "pt_BR",
+    type: "website",
+    openGraph: {
+      title: copy.title,
+      description: copy.description,
+      image,
+      url: `${origin}${pathname}`,
+      siteName: "My App",
+      locale: lang.startsWith("en") ? "en_US" : "pt_BR",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: copy.title,
+      description: copy.description,
+      image,
+    },
+  };
+}
+```
+
+The `AdaptiveMetadataContext` provides:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `url` | `string` | Full request URL (e.g. `https://example.com/page?lang=en`) |
+| `pathname` | `string` | Route path (e.g. `/page`) |
+| `params` | `Record<string, string>` | Dynamic route params (e.g. `{ slug: "post-1" }`) |
+| `query` | `Record<string, string>` | Query string (e.g. `{ lang: "en" }`) |
+
+The return type `AdaptiveMetadata` (from `@adaptive-js/shared`) includes:
+
+```ts
+interface AdaptiveMetadata {
+  title?: string;
+  description?: string;
+  image?: string;
+  url?: string;
+  canonical?: string;
+  siteName?: string;
+  locale?: string;
+  type?: string;
+  themeColor?: string;
+  robots?: string;
+  keywords?: string | string[];
+  openGraph?: {
+    title?: string;
+    description?: string;
+    image?: string;
+    url?: string;
+    type?: string;
+    siteName?: string;
+    locale?: string;
+  };
+  twitter?: {
+    card?: string;           // "summary" | "summary_large_image" | ...
+    title?: string;
+    description?: string;
+    image?: string;
+    site?: string;
+    creator?: string;
+  };
+}
+```
+
+In development, `@adaptive-js/ci` injects these tags into the served HTML via the `<!--adaptive-head-->` placeholder in `index.html`. In production, the adapter hook `ssr:head` (e.g. Nitro for Vercel/Netlify) does the same. The `index.html` only needs:
+
+```html
+<head>
+  <!--adaptive-head-->
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+```
+
+No static `<title>` or `<meta>` is required—everything comes from `generateMetadata`.
+
+If a page does **not** export metadata, keep a static `<title>` and `<meta name="description">` in `index.html` as the fallback. Do not do both for the same page: `renderMetadataTags` emits its own `<title>` and description, so a static pair plus a metadata pair produces duplicate tags. The `site-doc` home page is the example of this split—the static pair stays in `index.html` and `generateMetadata` returns only `image`, `canonical`, `openGraph`, and `twitter`.
+
 ## Reactivity
 
 AdaptiveJS uses fine-grained reactivity through getters and setters. Components do **not** re-render as a whole when a signal changes; only reactive boundaries (thunks, `events`, keyed branches) re-run.
@@ -501,13 +606,15 @@ export default {
 
 ### Core packages
 
-- `@adaptive-js/core` — SSR, routing, and core framework primitives
-- `@adaptive-js/shared` — shared runtime helpers
+- `@adaptive-js/core` — core primitives and the `h`/`createElement` factory
+- `@adaptive-js/shared` — shared runtime contracts and helpers
 - `@adaptive-js/jsx` — JSX runtime and TSX typing surface
+- `@adaptive-js/ssr` — server-side rendering (`renderToString`)
+- `@adaptive-js/runtime` — route matching and server action transport
 - `@adaptive-js/web` — web runtime, hydration, and reactivity
-- `@adaptive-js/adapter-nitro` — Nitro adapter for SSR/server deployment
-- `@adaptive-js/ci` — build and dev tooling
-- `@adaptive-js/components` — high-performance primitives (virtual lists, tables, …)
+- `@adaptive-js/adapter` — deploy adapters and presets (Node, Vercel, Netlify, Cloudflare, Bun, Deno, AWS)
+- `@adaptive-js/ci` — build and dev tooling (`adaptive` CLI)
+- `@adaptive-js/devtools` — hydration diagnostics and the dev panel
 
 ### Extensions
 
@@ -519,11 +626,20 @@ export default {
 
 ### Scaffold
 
-- `create-adaptive-app` — scaffolds a new AdaptiveJS project
+- `@adaptive-js/create-adaptive-app` — scaffolds a new AdaptiveJS project
 
 ## Creating a new app
 
-The packages are not published yet. Use the local scaffold from this monorepo:
+```bash
+npx @adaptive-js/create-adaptive-app my-app
+cd my-app
+npm install
+npm run dev
+```
+
+The scaffold uses Tailwind 4 and includes an SSR page with a hydrated counter.
+
+To use the packages from this checkout instead, build the monorepo and run the scaffold with `--local`:
 
 ```bash
 npm install
@@ -533,17 +649,36 @@ npm install
 npm run dev --workspace my-app
 ```
 
-The scaffold uses Tailwind 4 and includes an SSR page with a hydrated counter. The `--local` flag points `@adaptive-js/web` and `@adaptive-js/ci` to this checkout with `file:` dependencies.
+The `--local` flag points `@adaptive-js/web` and `@adaptive-js/ci` to this checkout with `file:` dependencies.
 
 ## Monorepo scripts
 
-From the root:
-
 ```bash
-npm run build
+npm run build          # build every workspace in dependency order
+npm run clean          # remove generated dist/ and build output
+npm run test           # compile and run the test suite
+npm run lint
+npm run check:packages # validate publish metadata and entry points
 ```
 
-Release flow: `scripts/npm-release.mjs`.
+## Publishing
+
+```bash
+npm run release:dry    # build, validate, and run npm publish --dry-run
+npm run release        # publish every package in dependency order
+```
+
+Useful flags:
+
+```bash
+npm run release -- --tag next
+npm run release -- --only core,web,extension-auth
+npm run release -- --skip-existing
+```
+
+Publishing requires `npm login` and membership in the `@adaptive-js` scope. Versions live in each `package.json`; bump them before publishing a new release.
+
+Only the 15 packages above are published. `site-doc` and the examples (`hello`, `moda`) are `private` and are skipped by the release script: the docs site is built with `adaptive build . --preset vercel` and deployed separately.
 
 ## Positioning
 

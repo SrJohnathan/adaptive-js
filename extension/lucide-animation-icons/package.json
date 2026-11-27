@@ -2,6 +2,24 @@
   "name": "@adaptive-js/extension-lucide-animation-icons",
   "version": "0.0.1",
   "description": "Animated Lucide-style icon components for AdaptiveJS applications.",
+  "keywords": [
+    "adaptive-js",
+    "icons",
+    "lucide",
+    "animation",
+    "ui"
+  ],
+  "author": "Antonio Johnathan",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git",
+    "directory": "extension/lucide-animation-icons"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js/tree/main/extension/lucide-animation-icons#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -11,10 +29,17 @@
       "import": "./dist/index.js"
     }
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc -p tsconfig.json"
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build"
   },
-  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "publishConfig": {
     "access": "public"
   },

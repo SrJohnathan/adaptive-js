@@ -73,7 +73,7 @@ const MESSAGES = {
         unknownError: "erro não identificado"
     }
 };
-export function createDevHydrationPanelScript(initialError, requestedLanguage = "en") {
+export function createDevHydrationPanelScript(initialError, requestedLanguage = "ptbr") {
     const language = requestedLanguage.trim().toLowerCase() === "ptbr" ? "ptbr" : "en";
     const messages = JSON.stringify(MESSAGES[language]).replace(/</g, "\\u003c");
     const initialErrorJson = JSON.stringify(initialError ?? null).replace(/</g, "\\u003c");
@@ -190,6 +190,7 @@ export function createDevHydrationPanelScript(initialError, requestedLanguage = 
     });
     box.querySelector("[data-adaptive-hydration-clear]").addEventListener("click", () => {
       items.length = 0;
+      open = false;
       render();
     });
     box.addEventListener("click", (ev) => {
@@ -352,8 +353,9 @@ export function createDevHydrationPanelScript(initialError, requestedLanguage = 
     });
   });
   const startPanel = () => {
+    // The panel is lazy: nothing is added to the page until there is a real
+    // error, mismatch, or active boundary to report.
     if (INITIAL_ERROR) addItem("build-error", INITIAL_ERROR);
-    else { ensureDom(); render(); }
   };
   if (document.body) startPanel();
   else document.addEventListener("DOMContentLoaded", startPanel, { once: true });

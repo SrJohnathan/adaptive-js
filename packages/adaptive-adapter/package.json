@@ -2,7 +2,26 @@
   "name": "@adaptive-js/adapter",
   "version": "0.1.0",
   "description": "Adapters de deploy para o AdaptiveJS (Node, Vercel, Netlify, Cloudflare, Bun, Deno, AWS...) com sistema de plugins",
+  "keywords": [
+    "adaptive-js",
+    "deploy",
+    "adapter",
+    "vercel",
+    "netlify",
+    "cloudflare",
+    "nitro"
+  ],
+  "author": "Antonio Johnathan",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SrJohnathan/adaptive-js.git",
+    "directory": "packages/adaptive-adapter"
+  },
+  "homepage": "https://github.com/SrJohnathan/adaptive-js/tree/main/packages/adaptive-adapter#readme",
+  "bugs": {
+    "url": "https://github.com/SrJohnathan/adaptive-js/issues"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -22,8 +41,16 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "dev": "tsc -p tsconfig.json --watch"
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "defu": "^6.1.4",

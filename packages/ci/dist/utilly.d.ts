@@ -1,14 +1,11 @@
-import { Plugin } from "rolldown";
+import type { Plugin } from "rolldown";
+import type { CliArgs } from "./types.js";
 export type FileChange = {
     eventType: "rename" | "change";
     filePath: string;
 };
-export declare function parseCliArgs(args: any): {
-    targetDir: string;
-    preset: any;
-    staticBuild: boolean;
-};
 export declare const presetMap: Record<string, string>;
+export declare function parseCliArgs(args: string[]): CliArgs;
 /**
  * Detecta se módulo deve ser hidratado no client
  */
