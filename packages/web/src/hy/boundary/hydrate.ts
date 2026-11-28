@@ -14,6 +14,7 @@ import { formatHydrationMismatchReport, dumpBoundaryHtmlForDebug, captureBoundar
 import { boundaryHydrationNotices } from "./registry.js";
 import {flushEvents} from "../../reactive/index.js";
 import {traceHydrationMismatch} from "./hydration-trace.js";
+import {isHydrationDebugEnabled} from "../debug.js";
 
 function getBoundaryDebugName(Component: any) { return Component?.name || "anonymous"; }
 
@@ -22,6 +23,7 @@ function onlyUnlocatableFeatures(features: string[]) {
 }
 
 function recordBoundaryHydrationNotice(debugName: string, report: string, snippet: string) {
+  if (!isHydrationDebugEnabled()) return;
   const key = `${debugName}:${snippet.slice(0, 80)}`;
   if (boundaryHydrationNotices.has(key)) return;
   boundaryHydrationNotices.add(key);
@@ -30,7 +32,7 @@ function recordBoundaryHydrationNotice(debugName: string, report: string, snippe
 
 function adoptExistingBoundary(config: { debugName: string; boundaryId?: string; instructions: HydrationInstruction[]; unsupportedFeatures: string[]; snapshot: () => Node[]; }) {
   const nodes = config.snapshot();
-  if (config.unsupportedFeatures.length > 0) {
+  if (config.unsupportedFeatures.length > 0 && isHydrationDebugEnabled()) {
     const report = formatHydrationMismatchReport({ debugName: config.debugName, boundaryId: config.boundaryId, unsupportedFeatures: config.unsupportedFeatures } as any);
     const mismatch = captureMismatchSnippet({ nodes, unsupportedFeatures: config.unsupportedFeatures } as any);
     const rootElement = nodes.find((n) => n.nodeType === 1) as Element | undefined;

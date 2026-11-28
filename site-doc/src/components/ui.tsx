@@ -4,7 +4,7 @@ import { Icon } from "./icon";
 
 export function PageHeader({ eyebrow, title, description }: { eyebrow: string; title: string; description: string }) {
   return (
-    <header className="mb-12 border-b border-outline pb-9">
+    <header className="mb-12 pb-9">
       <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-outline bg-surface px-3 py-1 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-lime shadow-elevation-1">
         <span className="h-1.5 w-1.5 rounded-full bg-leaf" />{eyebrow}
       </div>
@@ -37,7 +37,7 @@ export function Callout({ tone = "info", title, children }: { tone?: "info" | "w
   };
   const icons: Record<string, IconName> = { info: "sparkles", warning: "zap", success: "check" };
   return (
-    <div className={`my-6 flex gap-3 rounded-2xl border border-outline border-l-4 p-4 shadow-elevation-1 sm:p-5 ${styles[tone]}`}>
+    <div className={`my-6 flex gap-3 rounded-sm border-0 border-l-2 p-4 shadow-none sm:p-5 ${styles[tone]}`}>
       <Icon name={icons[tone]} size={18} className="mt-0.5 shrink-0" />
       <div>
         <p className="text-sm font-bold text-current">{title}</p>
@@ -58,9 +58,9 @@ export function FeatureCard({ icon, title, children, href }: { icon: IconName; t
     </>
   );
   return href ? (
-    <a href={href} className="group rounded-2xl p-6 transition-colors duration-200 ease-standard hover:bg-surface-container/60">{content}</a>
+    <a href={href} className="group rounded-sm p-6 transition-colors duration-200 ease-standard hover:bg-surface-container/60">{content}</a>
   ) : (
-    <div className="rounded-2xl p-6">{content}</div>
+    <div className="rounded-sm p-6">{content}</div>
   );
 }
 

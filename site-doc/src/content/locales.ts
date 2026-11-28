@@ -75,7 +75,6 @@ const ptBR = {
     heroDescription: "AdaptiveJS combina SSR, hidratação DOM-first e reatividade granular. Você decide o que fica no servidor, o que hidrata e o que nasce no navegador.",
     createProject: "Criar projeto local",
     understandModel: "Entender o modelo",
-    noNpm: "Sem publicação no npm: use o scaffold local com dependências file:",
     counterCode: `"hydrate";
 
 import { signal } from "@adaptive-js/web";
@@ -116,82 +115,68 @@ export default function Counter() {
       description: "Este contador é uma ilha “hydrate” de verdade: o valor inicial vem do SSR e cada clique atualiza apenas os limites reativos.",
     },
     local: {
-      title: "Comece pelo caminho local",
-      description: "O projeto ainda não está publicado no npm, mas este checkout já inclui o scaffold e todos os pacotes necessários.",
+      title: "Seu primeiro app em poucos minutos",
+      description: "Crie o projeto e comece a desenvolver com SSR, TypeScript e Tailwind já configurados.",
       steps: [
-        { title: "Prepare o monorepo", text: "Instale as dependências e compile os pacotes locais." },
-        { title: "Execute o scaffold", text: "Rode create-adaptive-app --local e gere um app em examples/." },
-        { title: "Tailwind já incluído", text: "O template usa Tailwind 4 e uma ilha hydrate. Nada de Beer." },
+        { title: "Instale o criador", text: "Adicione a ferramenta oficial de criação de projetos ao npm." },
+        { title: "Gere seu projeto", text: "Use create-adaptive-app com o nome que quiser para seu app." },
+        { title: "Comece a programar", text: "Instale as dependências e rode o servidor de desenvolvimento." },
       ],
-      calloutTitle: "Este site é o exemplo vivo",
-      calloutText: "A documentação que você está lendo roda em site-doc, com AdaptiveJS local, Tailwind 4 e componentes hidratados. Depois de compilar o monorepo, execute npm run dev --workspace @adaptive-js/site-doc.",
+      calloutTitle: "Tudo pronto para começar",
+      calloutText: "O projeto gerado já vem com uma página SSR, uma ilha interativa e Tailwind 4 configurado.",
     },
     cta: {
       pill: "Pronto para começar",
-      title: "Sua primeira página, sem publicação no npm.",
-      description: "Use o create-adaptive-app com os pacotes deste checkout e mantenha o fluxo de desenvolvimento totalmente local.",
+      title: "Crie seu primeiro app AdaptiveJS.",
+      description: "Use create-adaptive-app para gerar um projeto pronto para desenvolver.",
       button: "Abrir o guia",
     },
   },
   installation: {
     toc: [
-      { id: "monorepo", title: "Preparar o monorepo" },
-      { id: "projeto", title: "Criar com o scaffold" },
+      { id: "projeto", title: "Criar um projeto" },
       { id: "arquivos", title: "Arquivos gerados" },
-      { id: "tailwind", title: "Tailwind 4" },
-      { id: "executar", title: "Executar e compilar" },
+      { id: "tailwind", title: "Estilos" },
+      { id: "executar", title: "Executar o app" },
     ],
     eyebrow: "Primeiros passos",
-    title: "Instalação local",
-    description: "Crie uma aplicação AdaptiveJS com o scaffold deste repositório, dependências file: e Tailwind 4 — sem depender de publicação no npm.",
-    scaffoldTitle: "O scaffold já está disponível",
-    scaffoldText: "O diretório create-adaptive-app gera uma aplicação pronta para o runtime atual. O modo --local aponta para os pacotes deste checkout em vez de buscar versões no registro.",
-    monorepo: {
-      title: "Prepare o monorepo",
-      description: "Você precisa do Node.js, do npm e de uma cópia deste repositório. Compile os pacotes antes de iniciar a aplicação.",
-      commands: `git clone https://github.com/SrJohnathan/adaptivejs.git
-cd adaptivejs
-npm install
-npm run build`,
-      text: "O comando npm run build compila os workspaces. Em particular, packages/ci/dist e packages/web/dist precisam existir para que a aplicação local execute.",
-    },
+    title: "Comece com create-adaptive-app",
+    description: "Instale o criador de projetos, gere seu app e instale as dependências pelo npm.",
     project: {
       title: "Crie a aplicação com create-adaptive-app",
-      description: "Gere o projeto dentro de examples para que o padrão de workspaces examples/* já o reconheça. O scaffold usa Tailwind 4 e não oferece Beer.",
-      text: "A opção --local substitui as versões publicadas por caminhos file: e faz os scripts chamarem o CI compilado do repositório. O nome do pacote é derivado da pasta meu-app.",
-      calloutTitle: "Nenhuma edição manual no workspace",
-      calloutText: "Como o app foi criado em examples/meu-app, ele já corresponde a examples/*. Se escolher outra pasta, adicione esse caminho à lista de workspaces antes de usar npm run --workspace.",
+      description: "Instale o criador de projetos e gere seu app. Escolha qualquer nome para a pasta do projeto.",
+      commands: `npm install -g @adaptive-js/create-adaptive-app
+create-adaptive-app meu-app`,
+      text: "O comando cria a pasta meu-app com a estrutura inicial e as dependências necessárias para desenvolver.",
+      extensions: {
+        title: "Extensões opcionais",
+        text: "Na criação, o CLI lista as extensões disponíveis e pergunta quais instalar. Pressione Enter para nenhuma. Em CI ou execução não interativa a pergunta é ignorada; use --ext ou --no-ext.",
+        commands: `# escolher as extensões sem passar pelo menu
+create-adaptive-app meu-app --ext i18n,icons
+
+# criar sem nenhuma extensão
+create-adaptive-app meu-app --no-ext`,
+      },
     },
     files: {
       title: "Veja o que o scaffold gera",
       description: "A base já inclui uma página SSR, uma ilha hidratada, os marcadores de hidratação e a configuração do TypeScript.",
-      envText: "O arquivo .env contém apenas ADAPTIVE_ENABLED_CLIENT=1. O HTML preserva os dois marcadores usados pelo CI:",
+      envText: "O projeto inclui uma página inicial e os arquivos de configuração para começar:",
       counterText: "O contador demonstra o fluxo atual: renderização no servidor, fronteira “hydrate”, sinal local e atualização granular do DOM.",
     },
     tailwind: {
       title: "Tailwind 4 já configurado",
-      description: "O scaffold instala Tailwind, PostCSS e @tailwindcss/postcss. A versão 4 dispensa tailwind.config e postcss.config neste fluxo; não há Beer.",
+      description: "Tailwind 4 já vem integrado para você estilizar suas páginas.",
       automatic: "processamento automático",
-      text: "O CI detecta @import “tailwindcss”, carrega PostCSS e @tailwindcss/postcss a partir do aplicativo e processa o CSS durante o build. As classes usadas na página já fazem parte do template.",
+      text: "Edite o arquivo de estilos para personalizar a aparência do seu app. Tailwind já está pronto para uso.",
     },
     run: {
-      title: "Execute e compile",
-      description: "Depois de gerar o app, atualize a instalação na raiz e use os scripts do workspace.",
-      commands: `npm install
-
-# desenvolvimento com live reload
-npm run dev --workspace meu-app
-
-# verificação de tipos
-npm run typecheck --workspace meu-app
-
-# build de produção
-npm run build --workspace meu-app`,
-      text: "O servidor de desenvolvimento escolhe uma porta disponível a partir da PORT ou da porta 3000 e imprime a URL no terminal.",
-      commandsTitle: "Comandos disponíveis no CI",
-      commandsText: "O template expõe apenas dev e build. Os comandos preview e start ainda não estão implementados no CLI atual.",
-      docsTitle: "Para rodar esta documentação",
-      docsText: "Use npm run dev --workspace @adaptive-js/site-doc. O diretório site-doc já está configurado com AdaptiveJS local e Tailwind.",
+      title: "Instale as dependências e execute",
+      description: "Instale as dependências e inicie o servidor local.",
+      commands: `cd meu-app
+npm install
+npm run dev`,
+      text: "Abra no navegador o endereço exibido no terminal.",
       next: "Próximo: fundamentos",
       action: "Criar uma Server Action",
     },
@@ -691,6 +676,7 @@ export default function Page() {
       ["@adaptive-js/ssr", "Suporte compartilhado de renderização."],
       ["@adaptive-js/runtime", "Helpers de runtime entre pacotes."],
       ["@adaptive-js/ci", "Build, desenvolvimento e transformador @thunk."],
+      ["@adaptive-js/adapter", "Adapters de deploy (Node, Vercel, Netlify, Cloudflare…) e plugins de build."],
       ["@adaptive-js/create-adaptive-app", "Scaffold local com Tailwind 4."],
       ["@adaptive-js/devtools", "Diagnósticos de desenvolvimento."],
       ["@adaptive-js/components", "Primitivas de interface, virtualização e Reveal."],
@@ -930,7 +916,6 @@ const en: DocsContent = {
     heroDescription: "AdaptiveJS combines SSR, DOM-first hydration and fine-grained reactivity. You decide what stays on the server, what hydrates and what is born in the browser.",
     createProject: "Create a local project",
     understandModel: "Understand the model",
-    noNpm: "Not published on npm: use the local scaffold with file: dependencies",
     counterCode: `"hydrate";
 
 import { signal } from "@adaptive-js/web";
@@ -971,82 +956,68 @@ export default function Counter() {
       description: "This counter is a real “hydrate” island: its initial value comes from SSR and each click updates only the reactive boundaries.",
     },
     local: {
-      title: "Start with the local workflow",
-      description: "The project is not published on npm yet, but this checkout already includes the scaffold and every required package.",
+      title: "Your first app in minutes",
+      description: "Create a project and start building with SSR, TypeScript and Tailwind already configured.",
       steps: [
-        { title: "Prepare the monorepo", text: "Install dependencies and build the local packages." },
-        { title: "Run the scaffold", text: "Run create-adaptive-app --local and generate an app in examples/." },
-        { title: "Tailwind included", text: "The template uses Tailwind 4 and a hydrate island. No Beer." },
+        { title: "Install the creator", text: "Add the official project creator to npm globally." },
+        { title: "Create your project", text: "Run create-adaptive-app with the name you want for your app." },
+        { title: "Start building", text: "Install dependencies and run the development server." },
       ],
-      calloutTitle: "This site is the live example",
-      calloutText: "The documentation you are reading runs in site-doc with local AdaptiveJS, Tailwind 4 and hydrated components. After building the monorepo, run npm run dev --workspace @adaptive-js/site-doc.",
+      calloutTitle: "Everything is ready",
+      calloutText: "The generated project includes an SSR page, an interactive island and Tailwind 4 configuration.",
     },
     cta: {
       pill: "Ready to start",
-      title: "Your first page, without an npm release.",
-      description: "Use create-adaptive-app with the packages in this checkout and keep the entire development workflow local.",
+      title: "Create your first AdaptiveJS app.",
+      description: "Use create-adaptive-app to generate a project that is ready for development.",
       button: "Open the guide",
     },
   },
   installation: {
     toc: [
-      { id: "monorepo", title: "Prepare the monorepo" },
-      { id: "projeto", title: "Create with the scaffold" },
+      { id: "projeto", title: "Create a project" },
       { id: "arquivos", title: "Generated files" },
-      { id: "tailwind", title: "Tailwind 4" },
-      { id: "executar", title: "Run and build" },
+      { id: "tailwind", title: "Styles" },
+      { id: "executar", title: "Run your app" },
     ],
     eyebrow: "Getting started",
-    title: "Local installation",
-    description: "Create an AdaptiveJS application with this repository's scaffold, file: dependencies and Tailwind 4 — without relying on an npm release.",
-    scaffoldTitle: "The scaffold is ready",
-    scaffoldText: "The create-adaptive-app directory generates an application for the current runtime. The --local mode points to packages in this checkout instead of fetching versions from the registry.",
-    monorepo: {
-      title: "Prepare the monorepo",
-      description: "You need Node.js, npm and a copy of this repository. Build the packages before starting the application.",
-      commands: `git clone https://github.com/SrJohnathan/adaptivejs.git
-cd adaptivejs
-npm install
-npm run build`,
-      text: "The npm run build command compiles the workspaces. In particular, packages/ci/dist and packages/web/dist must exist for the local application to run.",
-    },
+    title: "Start with create-adaptive-app",
+    description: "Install the project creator, scaffold your app and install its dependencies with npm.",
     project: {
-      title: "Create the application with create-adaptive-app",
-      description: "Generate the project inside examples so the existing examples/* workspace pattern recognizes it. The scaffold uses Tailwind 4 and does not offer Beer.",
-      text: "The --local option replaces published versions with file: paths and makes the scripts call the repository's compiled CI. The package name is derived from the meu-app folder.",
-      calloutTitle: "No manual workspace editing",
-      calloutText: "Because the app was created in examples/meu-app, it already matches examples/*. If you choose another folder, add that path to the workspaces list before using npm run --workspace.",
+      title: "Create an app with create-adaptive-app",
+      description: "Install the project creator and scaffold your app. Choose any name for your project folder.",
+      commands: `npm install -g @adaptive-js/create-adaptive-app
+create-adaptive-app my-app`,
+      text: "The command creates the my-app folder with the initial structure and dependencies you need to start building.",
+      extensions: {
+        title: "Optional extensions",
+        text: "During creation the CLI lists the available extensions and asks which ones to install. Press Enter for none. In CI or non-interactive runs the question is skipped; use --ext or --no-ext.",
+        commands: `# pick extensions without the menu
+create-adaptive-app my-app --ext i18n,icons
+
+# no extensions
+create-adaptive-app my-app --no-ext`,
+      },
     },
     files: {
       title: "See what the scaffold generates",
       description: "The base already includes an SSR page, a hydrated island, hydration markers and TypeScript configuration.",
-      envText: "The .env file contains only ADAPTIVE_ENABLED_CLIENT=1. The HTML preserves both markers used by the CI:",
+      envText: "The project includes a starter page and the configuration files you need to get going:",
       counterText: "The counter demonstrates the current flow: server rendering, a “hydrate” boundary, a local signal and fine-grained DOM updates.",
     },
     tailwind: {
       title: "Tailwind 4 is configured",
-      description: "The scaffold installs Tailwind, PostCSS and @tailwindcss/postcss. Version 4 does not need tailwind.config or postcss.config in this workflow; there is no Beer.",
+      description: "Tailwind 4 is already integrated and ready to style your pages.",
       automatic: "automatic processing",
-      text: "The CI detects @import “tailwindcss”, loads PostCSS and @tailwindcss/postcss from the application and processes CSS during the build. Classes used by the page are already part of the template.",
+      text: "Edit the stylesheet to customize your app's appearance. Tailwind is ready to use.",
     },
     run: {
-      title: "Run and build",
-      description: "After generating the app, refresh the installation at the root and use the workspace scripts.",
-      commands: `npm install
-
-# development with live reload
-npm run dev --workspace meu-app
-
-# type checking
-npm run typecheck --workspace meu-app
-
-# production build
-npm run build --workspace meu-app`,
-      text: "The development server chooses an available port starting from PORT or port 3000 and prints the URL in the terminal.",
-      commandsTitle: "Available CI commands",
-      commandsText: "The template exposes only dev and build. The preview and start commands are not implemented in the current CLI.",
-      docsTitle: "Run this documentation",
-      docsText: "Use npm run dev --workspace @adaptive-js/site-doc. The site-doc directory is already configured with local AdaptiveJS and Tailwind.",
+      title: "Install dependencies and run",
+      description: "Install dependencies and start the local server.",
+      commands: `cd my-app
+npm install
+npm run dev`,
+      text: "Open the address printed in your terminal in a browser.",
       next: "Next: fundamentals",
       action: "Create a Server Action",
     },
@@ -1546,6 +1517,7 @@ export default function Page() {
       ["@adaptive-js/ssr", "Shared rendering support."],
       ["@adaptive-js/runtime", "Runtime helpers shared between packages."],
       ["@adaptive-js/ci", "Build, development and the @thunk transform."],
+      ["@adaptive-js/adapter", "Deploy adapters (Node, Vercel, Netlify, Cloudflare…) and build plugins."],
       ["@adaptive-js/create-adaptive-app", "Local scaffold with Tailwind 4."],
       ["@adaptive-js/devtools", "Development diagnostics."],
       ["@adaptive-js/components", "Interface primitives, virtualization and Reveal."],

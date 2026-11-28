@@ -15,3 +15,4 @@ dev.log
 .vercel/
 .netlify/
 .wrangler/
+/.env

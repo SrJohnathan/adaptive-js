@@ -1,34 +1,46 @@
 import Counter from "../components/counter";
+import type { AdaptiveMetadata, AdaptiveMetadataContext } from "@adaptive-js/shared";
+
+const TITLE = "__APP_NAME__ · AdaptiveJS";
+const DESCRIPTION =
+  "Aplicação AdaptiveJS com SSR, hidratação DOM-first, reatividade granular e Tailwind 4.";
 
 /**
- * Metadados de compartilhamento da home.
- * O AdaptiveJS injeta estas tags no <head> (via <!--adaptive-head-->):
- * title, description, og:* e twitter:*.
- * Para usar imagem, coloque o arquivo em public/og-image.png e adicione
- * `image: "/og-image.png"` (ou a URL absoluta) nos dois objetos abaixo.
+ * Metadados da página (SEO / Open Graph). O AdaptiveJS chama esta função no
+ * servidor e injeta as tags no <head>, no lugar do <!--adaptive-head-->.
+ * `url` chega absoluta, então o canonical já sai correto em produção.
+ *
+ * Para og:image/twitter:image, coloque a arte em public/og-image.png e
+ * descomente as linhas `image`.
  */
-export const metadata = {
-  title: "__APP_NAME__ · AdaptiveJS",
-  description:
-    "Aplicação AdaptiveJS com SSR, hidratação DOM-first, reatividade granular e Tailwind 4.",
-  siteName: "__APP_NAME__",
-  locale: "pt_BR",
-  type: "website",
-  openGraph: {
-    title: "__APP_NAME__ · AdaptiveJS",
-    description:
-      "Aplicação AdaptiveJS com SSR, hidratação DOM-first, reatividade granular e Tailwind 4.",
+export function generateMetadata({ url }: AdaptiveMetadataContext): AdaptiveMetadata {
+  const origin = new URL(url, "http://localhost").origin;
+
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    canonical: `${origin}/`,
+    // image: `${origin}/og-image.png`,
     siteName: "__APP_NAME__",
     locale: "pt_BR",
     type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "__APP_NAME__ · AdaptiveJS",
-    description:
-      "Aplicação AdaptiveJS com SSR, hidratação DOM-first, reatividade granular e Tailwind 4.",
-  },
-};
+    openGraph: {
+      title: TITLE,
+      description: DESCRIPTION,
+      url: `${origin}/`,
+      // image: `${origin}/og-image.png`,
+      siteName: "__APP_NAME__",
+      locale: "pt_BR",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: TITLE,
+      description: DESCRIPTION,
+      // image: `${origin}/og-image.png`,
+    },
+  };
+}
 
 export default function HomePage() {
   return (

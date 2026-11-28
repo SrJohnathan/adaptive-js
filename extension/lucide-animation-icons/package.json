@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/extension-lucide-animation-icons",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Animated Lucide-style icon components for AdaptiveJS applications.",
   "keywords": [
     "adaptive-js",
@@ -44,7 +44,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@adaptive-js/web": "0.0.1"
+    "@adaptive-js/web": "0.0.2"
   },
   "devDependencies": {
     "@types/node": "^25.6.0",

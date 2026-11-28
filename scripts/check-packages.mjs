@@ -268,8 +268,15 @@ const scaffold = publishable.find(
 if (scaffold) {
   const source = fs.readFileSync(path.join(scaffold.absDir, "index.mjs"), "utf8");
   const versions = [
+    ["ADAPTER_VERSION", "@adaptive-js/adapter"],
     ["WEB_VERSION", "@adaptive-js/web"],
     ["CI_VERSION", "@adaptive-js/ci"],
+    ["SHARED_VERSION", "@adaptive-js/shared"],
+    ["EXT_COMPONENTS_VERSION", "@adaptive-js/components"],
+    ["EXT_AUTH_VERSION", "@adaptive-js/extension-auth"],
+    ["EXT_SECURITY_VERSION", "@adaptive-js/extension-security"],
+    ["EXT_I18N_VERSION", "@adaptive-js/extension-i18n"],
+    ["EXT_ICONS_VERSION", "@adaptive-js/extension-lucide-animation-icons"],
   ];
 
   for (const [constant, packageName] of versions) {

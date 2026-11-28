@@ -3,6 +3,7 @@
  * Debug e mismatch - pode ser tree-shaken em prod
  */
 import { applyHydrationPayloadToWindow } from "@adaptive-js/shared";
+import { isHydrationDebugEnabled } from "../debug.js";
 import type { AdaptiveHydrationMismatch } from "./types.js";
 
 /**
@@ -119,11 +120,6 @@ export function clearHydrationMismatches() {
   if (typeof window !== "undefined") {
     (window as any).__ADAPTIVE_HYDRATION_MISMATCHES__ = [];
   }
-}
-
-function isHydrationDebugEnabled() {
-  if (typeof window !== "undefined" && (window as any).__ADAPTIVE_DEBUG_HYDRATION__ === true) return true;
-  return (globalThis as any)?.process?.env?.ADAPTIVE_PUBLIC_DEBUG_HYDRATION === "true";
 }
 
 export function debugHydrationLog(...args: any[]) {

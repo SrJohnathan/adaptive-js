@@ -50,7 +50,7 @@ export function ReactivityShowcase({ labels }: { labels: ReactivityShowcaseLabel
   const nodeLabels = [labels.signal, labels.memo, labels.effect, labels.dom];
 
   return (
-    <div className="not-prose overflow-hidden rounded-[1.75rem] border border-outline bg-surface/75 shadow-elevation-3 backdrop-blur-xl">
+    <div className="not-prose overflow-hidden rounded-sm bg-[#080c13]">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline bg-surface-low/70 px-5 py-4">
         <div>
           <p className="flex items-center gap-2 text-xs font-bold text-ink"><Icon name="sparkles" size={15} className="text-leaf" /> {labels.title}</p>
@@ -65,7 +65,7 @@ export function ReactivityShowcase({ labels }: { labels: ReactivityShowcaseLabel
             <span>signal.ts</span>
             <span className="text-lime">"hydrate"</span>
           </div>
-          <pre className="code-scroll mt-5 overflow-x-auto font-mono text-[0.72rem] leading-7 text-[#d8e8dd]"><code>{`const [count, setCount] = signal(0)
+          <pre className="code-scroll mt-5 overflow-x-auto font-mono text-[0.72rem] leading-7 text-[#dce7f7]"><code>{`const [count, setCount] = signal(0)
 
 const double = memo(() => count() * 2)
 
@@ -92,7 +92,7 @@ init(() => {
             className="reactivity-orbit absolute left-1/2 top-1/2 h-60 w-60 rounded-full border border-leaf/15 sm:h-72 sm:w-72"
             style={{ transform: () => `translate(-50%, -50%) rotate(${tick() * 18}deg)` }}
           >
-            <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-lime shadow-[0_0_20px_rgba(217,249,157,0.7)]" />
+            <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-lime shadow-[0_0_20px_rgba(77,159,255,0.7)]" />
           </div>
           <div className="absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-leaf/40 bg-surface/90 text-center shadow-elevation-3 sm:h-32 sm:w-32">
             <strong className="font-mono text-3xl font-semibold tracking-[-0.05em] text-lime">{() => tick()}</strong>
@@ -103,7 +103,7 @@ init(() => {
             return (
               <div
                 key={node.icon}
-                className={() => `presentation-node absolute flex min-w-24 items-center gap-2 rounded-2xl border px-3 py-2.5 font-mono text-[0.68rem] font-bold shadow-elevation-1 ${node.position} ${active() ? "scale-105 border-leaf bg-lime text-on-leaf shadow-elevation-3" : "border-outline bg-surface/85 text-on-surface"}`}
+                className={() => `presentation-node absolute flex min-w-24 items-center gap-2 rounded-sm border-0 px-3 py-2.5 font-mono text-[0.68rem] font-bold shadow-none ${node.position} ${active() ? "scale-105 bg-lime text-on-leaf" : "bg-surface/85 text-on-surface"}`}
               >
                 <Icon name={node.icon} size={15} />
                 <span>{nodeLabels[index]}</span>

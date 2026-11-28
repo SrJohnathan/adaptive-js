@@ -54,9 +54,9 @@ function LanguageSwitcher({ activeLanguage }: { activeLanguage: string }) {
           </button>
         ))}
       </div>
-      <div className="mt-5 rounded-xl bg-[#122d26] px-4 py-3 font-mono text-[0.68rem] leading-6 text-[#d8e8dd]">
-        locale: <span className="text-emerald-300">{() => i18n.locale()}</span><br />
-        fallback: <span className="text-emerald-300">{() => i18n.fallbackLocale()}</span>
+      <div className="mt-5 rounded-sm bg-[#080c13] px-4 py-3 font-mono text-[0.68rem] leading-6 text-[#dce7f7]">
+        locale: <span className="text-sky-300">{() => i18n.locale()}</span><br />
+        fallback: <span className="text-sky-300">{() => i18n.fallbackLocale()}</span>
       </div>
     </div>
   );
@@ -90,7 +90,7 @@ function TranslationPreview({ labels }: { labels: I18nDemoLabels }) {
 export default function I18nDemo({ labels }: { labels: I18nDemoLabels }) {
   return (
     <I18nProvider>
-      <div className="not-prose my-7 overflow-hidden rounded-2xl border border-outline bg-surface shadow-elevation-2">
+      <div className="not-prose my-7 overflow-hidden rounded-sm border-0 bg-surface shadow-none">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline bg-surface-low px-5 py-3">
           <div className="flex items-center gap-2 text-xs font-bold text-ink"><Icon name="book" size={15} className="text-leaf" /> {labels.title}</div>
           <span className="rounded-full border border-outline bg-surface-container px-2 py-0.5 font-mono text-[0.6rem] font-semibold text-lime">"hydrate"</span>

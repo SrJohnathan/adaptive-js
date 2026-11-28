@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/adapter",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Adapters de deploy para o AdaptiveJS (Node, Vercel, Netlify, Cloudflare, Bun, Deno, AWS...) com sistema de plugins",
   "keywords": [
     "adaptive-js",
@@ -54,6 +54,7 @@
   },
   "dependencies": {
     "defu": "^6.1.4",
+    "es-module-lexer": "^1.7.0",
     "h3": "^1.13.0",
     "hookable": "^5.5.3"
   },

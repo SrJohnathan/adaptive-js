@@ -31,8 +31,8 @@ npm run dev`,
 
 body {
   margin: 0;
-  background: #0b1411;
-  color: #e6efe8;
+  background: #05070b;
+  color: #e7edf7;
   font-family: Inter, "Segoe UI", system-ui, sans-serif;
 }`,
   tsconfig: `{
@@ -316,7 +316,7 @@ npm run dev`,
     firstPage: `export default function Page() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="text-4xl font-bold tracking-tight text-emerald-200">
+      <h1 className="text-4xl font-bold tracking-tight text-sky-300">
         Olá, AdaptiveJS
       </h1>
       <p className="mt-4 leading-7 text-slate-300">
@@ -554,7 +554,7 @@ npm run dev`,
     firstPage: `export default function Page() {
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="text-4xl font-bold tracking-tight text-emerald-200">
+      <h1 className="text-4xl font-bold tracking-tight text-sky-300">
         Hello, AdaptiveJS
       </h1>
       <p className="mt-4 leading-7 text-slate-300">

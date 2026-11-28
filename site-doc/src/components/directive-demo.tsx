@@ -24,7 +24,7 @@ export function DirectiveDemo({ modes }: { modes: Record<Mode, ModeContent> }) {
   const current = () => modes[mode()];
 
   return (
-    <div className="not-prose overflow-hidden rounded-2xl border border-outline bg-surface">
+    <div className="not-prose overflow-hidden rounded-sm border-0 bg-surface">
       <div className="flex flex-wrap border-b border-outline bg-surface-low p-2">
         {(Object.keys(modes) as Mode[]).map((key) => (
           <button key={key} type="button" onClick={() => setMode(key)} className={() => `flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition ${mode() === key ? "bg-forest text-lime shadow-sm" : "text-muted hover:bg-surface hover:text-ink"}`}>
@@ -39,7 +39,7 @@ export function DirectiveDemo({ modes }: { modes: Record<Mode, ModeContent> }) {
           <p className="mt-3 text-sm leading-7 text-muted">{() => current().description}</p>
           <span className="mt-5 inline-flex rounded-full border border-outline bg-paper px-2.5 py-1 font-mono text-[0.62rem] font-semibold text-muted">{() => current().timing}</span>
         </div>
-        <pre className="code-scroll overflow-x-auto border-t border-outline bg-[#122d26] p-6 font-mono text-[0.73rem] leading-7 text-[#d8e8dd] lg:border-l lg:border-t-0"><code>{() => current().code}</code></pre>
+        <pre className="code-scroll overflow-x-auto border-t border-outline bg-[#080c13] p-6 font-mono text-[0.73rem] leading-7 text-[#dce7f7] lg:border-l lg:border-t-0"><code>{() => current().code}</code></pre>
       </div>
     </div>
   );

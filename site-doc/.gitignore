@@ -4,3 +4,5 @@ dist/
 .adaptive-temp/
 *.log
 .env
+
+.vercel

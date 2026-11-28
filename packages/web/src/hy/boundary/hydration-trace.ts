@@ -8,6 +8,7 @@
  */
 
 import { getClientComponentMetadata } from "@adaptive-js/shared";
+import { isHydrationDebugEnabled } from "../debug.js";
 import { describeCollectedOrigin } from "./collect.js";
 
 export interface CollectedRow {
@@ -62,6 +63,9 @@ export function traceHydrationMismatch(input: {
     variant: "root" | "markers";
 }): HydrationTraceEntry | undefined {
     if (typeof window === "undefined") return;
+    // Produção não recebe o trace: sem a flag, nem monta o snapshot (stack,
+    // tabela de bindings) nem escreve no console.
+    if (!isHydrationDebugEnabled()) return;
 
     const rows = summarizeCollected(input.collected);
     const entry: HydrationTraceEntry = {

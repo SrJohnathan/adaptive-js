@@ -10,9 +10,10 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createLogger } from "./logger.js";
 import { resolvePaths, toPosix } from "./paths.js";
+import { copyRuntimeDependencies, dereferenceFunctionSymlinks } from "./deps.js";
 import { collectPlugins, runHook } from "./plugins.js";
 import { detectPreset, resolvePreset } from "./presets/index.js";
-import type { BuildContext, BuildOptions, BuildResult, RuntimeConfig } from "./types.js";
+import type { BuildContext, BuildOptions, BuildPaths, BuildResult, RuntimeConfig } from "./types.js";
 
 export const DEFAULT_ASSET_BASE = "/_adaptive";
 export const DEFAULT_COMPATIBILITY_DATE = "2026-04-27";
@@ -67,6 +68,12 @@ export async function buildAdaptive(options: BuildOptions = {}): Promise<BuildRe
       await fs.cp(paths.clientDir, paths.runtimeClientDir, { recursive: true });
     }
 
+    // 1.1 `public/` vai para a raiz do site, mas o Nitro copia os arquivos sem processar:
+    // `public/styles.css` com `@import "tailwindcss"` chegaria cru em produção. O ci já
+    // emitiu a versão compilada em `dist/client`, então publicamos um espelho de `public/`
+    // com cada arquivo substituído pela versão do build (CSS compilado, assets minificados).
+    const rootPublicDir = await prepareRootPublicDir(paths);
+
     // 2. Config de runtime embutida no bundle (módulo virtual)
     const buildMeta = await readText(path.join(paths.clientDir, "build-meta.json"));
     const runtimeConfig: RuntimeConfig = {
@@ -100,10 +107,28 @@ export async function buildAdaptive(options: BuildOptions = {}): Promise<BuildRe
       compatibilityDate: (options.compatibilityDate ?? DEFAULT_COMPATIBILITY_DATE) as NitroConfig["compatibilityDate"],
       preset: preset.nitroPreset,
       publicAssets: [
-        ...(existsSync(paths.publicDir) ? [{ baseURL: "/", dir: paths.publicDir }] : []),
+        ...(rootPublicDir ? [{ baseURL: "/", dir: rootPublicDir }] : []),
         { baseURL: assetBase, dir: paths.clientDir },
       ],
       handlers: [{ route: "/**", handler: runtimeEntry("nitro-entry.js") }],
+      // Uma única instância de @adaptive-js/*: o SSR (bundle) e as páginas (import() dinâmico)
+      // precisam compartilhar o mesmo módulo, senão o estado global (pilha de contexto, registries)
+      // fica duplicado e `useContext`/`useI18n` não enxergam o Provider. Em monorepo os pacotes são
+      // symlinks de workspace e o Nitro os embutiria no bundle.
+      hooks: {
+        "rollup:before": (_nitro, rollupConfig) => {
+          const previous = rollupConfig.external;
+          const isAdaptive = (id: string) => id.startsWith("@adaptive-js/");
+          rollupConfig.external = (id: string, importer?: string, isResolved?: boolean) => {
+            if (isAdaptive(id)) return true;
+            if (typeof previous === "function") return previous(id, importer, isResolved ?? false) ?? false;
+            if (Array.isArray(previous)) {
+              return previous.some((m) => (m instanceof RegExp ? m.test(id) : m === id));
+            }
+            return previous === id;
+          };
+        },
+      },
       plugins: plugins.flatMap((p) => p.nitroPlugins ?? []).map((p) => resolveModule(appDir, p)),
       virtual,
     };
@@ -128,11 +153,23 @@ export async function buildAdaptive(options: BuildOptions = {}): Promise<BuildRe
       await fs.cp(paths.runtimeServerDir, path.join(runtimeRoot, "server"), { recursive: true });
       if (preset.capabilities.fs) {
         await fs.cp(paths.runtimeClientDir, path.join(runtimeRoot, "client"), { recursive: true });
+        // As páginas/actions são carregadas por import() dinâmico, invisível ao trace do Nitro:
+        // sem isto, @adaptive-js/web & cia ficam fora do node_modules da função (500 em produção).
+        await copyRuntimeDependencies({
+          // módulos do app (import() dinâmico) + bundle do Nitro (pacotes @adaptive-js externalizados)
+          scanDirs: [path.join(runtimeRoot, "server"), serverDir],
+          serverDir,
+          appDir,
+          logger,
+        });
       } else {
         logger.warn(
           `"${preset.name}" não tem filesystem em runtime: o @adaptive-js/runtime precisa carregar os módulos de ` +
             `servidor por um loader embutido no bundle (ainda não suportado pelo createRouter).`,
         );
+      }
+      if (preset.name.startsWith("vercel")) {
+        await dereferenceFunctionSymlinks(path.join(paths.outputDir, "functions"), logger);
       }
       await runHook(plugins, "runtime:copied", { ...ctx, runtimeRoot });
 
@@ -148,6 +185,34 @@ export async function buildAdaptive(options: BuildOptions = {}): Promise<BuildRe
   } catch (error) {
     await runHook(plugins, "build:error", error, ctx);
     throw error;
+  }
+}
+
+/**
+ * Espelha `public/` para `<adapter>/public` substituindo cada arquivo pela versão
+ * processada em `dist/client` (o ci compila o Tailwind e minifica os assets lá).
+ * Sem isso o Nitro publicaria o `styles.css` cru, com `@import "tailwindcss"`.
+ */
+async function prepareRootPublicDir(paths: BuildPaths): Promise<string | null> {
+  if (!existsSync(paths.publicDir)) return null;
+
+  const target = path.join(paths.adapterDir, "public");
+  await fs.rm(target, { recursive: true, force: true });
+  await fs.cp(paths.publicDir, target, { recursive: true });
+  await overlayFromBuild(target, paths.clientDir, target);
+  return target;
+}
+
+async function overlayFromBuild(dir: string, buildDir: string, root: string): Promise<void> {
+  for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      await overlayFromBuild(full, buildDir, root);
+      continue;
+    }
+
+    const processed = path.join(buildDir, path.relative(root, full));
+    if (existsSync(processed)) await fs.copyFile(processed, full);
   }
 }
 

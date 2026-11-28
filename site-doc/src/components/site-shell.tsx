@@ -25,7 +25,7 @@ export function SiteShell({
   return (
     <div className="min-h-screen">
       <a href="#conteudo" className="fixed left-4 top-3 z-[100] -translate-y-20 rounded-lg bg-forest px-4 py-2 text-sm font-semibold text-lime transition focus:translate-y-0">{t("skip")}</a>
-      <header className="sticky top-0 z-40 border-b border-outline bg-paper/90 shadow-elevation-1">
+      <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-paper/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[65px] max-w-[1440px] items-center gap-4 px-4 sm:px-6 lg:px-8">
           <a href="/" className="shrink-0" aria-label={t("home")}><Logo /></a>
           <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label={t("mainNavigation")}>
@@ -76,15 +76,12 @@ export function SiteShell({
 
       <div className={minimal ? "mx-auto max-w-[1440px]" : "mx-auto flex max-w-[1440px]"}>
         {!minimal && (
-          <aside className="sticky top-[65px] hidden h-[calc(100vh-65px)] w-64 shrink-0 overflow-y-auto border-r border-outline bg-paper/70 px-5 py-9 lg:block">
+          <aside className="sticky top-[65px] hidden h-[calc(100vh-65px)] w-64 shrink-0 overflow-y-auto border-r border-white/[0.05] bg-paper px-5 py-9 lg:block">
             <Sidebar
               currentPath={currentPath}
               navigation={navigation}
               labels={{
                 navigation: t("documentationNavigation"),
-                localPackages: t("localPackages"),
-                localPackagesDescription: t("localPackagesDescription"),
-                viewInstallation: t("viewInstallation"),
               }}
             />
           </aside>
@@ -95,7 +92,7 @@ export function SiteShell({
               <div className="min-w-0">{children}</div>
               {toc.length > 0 && (
                 <aside className="relative hidden xl:block">
-                  <div className="sticky top-28 border-l border-outline pl-5">
+                  <div className="sticky top-28 border-l border-white/[0.08] pl-5">
                     <p className="mb-4 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-muted">{t("onThisPage")}</p>
                     <nav aria-label={t("onThisPage")} className="space-y-2.5">
                       {toc.map((item) => (
@@ -111,7 +108,7 @@ export function SiteShell({
               )}
             </div>
           </main>
-          <footer className="border-t border-outline">
+          <footer className="border-t border-white/[0.06]">
             <div className="mx-auto flex max-w-[1180px] flex-col gap-4 px-5 py-8 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
               <div className="flex items-center gap-2.5"><Logo compact /><span>{t("footerTagline")}</span></div>
               <div className="flex items-center gap-4"><span>MIT</span><span>{t("experimental")}</span><a href="/api" className="font-semibold text-leaf hover:underline">{t("apiReference")}</a></div>

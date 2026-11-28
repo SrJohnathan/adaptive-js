@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/web",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Web runtime, hydration and reactivity for AdaptiveJS applications.",
   "keywords": [
     "adaptive-js",

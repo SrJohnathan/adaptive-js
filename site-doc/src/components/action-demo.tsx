@@ -23,13 +23,13 @@ export function ActionDemo({ labels }: { labels: ActionDemoLabels }) {
   }
 
   return (
-    <div className="not-prose overflow-hidden rounded-2xl border border-outline bg-surface">
+    <div className="not-prose overflow-hidden rounded-sm border-0 bg-surface">
       <div className="flex items-center justify-between border-b border-outline bg-surface-low px-5 py-3">
         <div className="flex items-center gap-2 text-xs font-bold text-ink"><Icon name="server" size={15} className="text-leaf" /> {labels.title}</div>
         <span className="font-mono text-[0.62rem] text-muted">POST /_action</span>
       </div>
       <div className="grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:items-center">
-        <button type="button" onClick={run} disabled={() => loading()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-forest px-5 text-sm font-bold text-lime transition hover:bg-[#205447] disabled:cursor-wait disabled:opacity-60">
+        <button type="button" onClick={run} disabled={() => loading()} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-forest px-5 text-sm font-bold text-lime transition hover:bg-[#1d5ba4] disabled:cursor-wait disabled:opacity-60">
           <Icon name="zap" size={15} />{() => loading() ? labels.running : labels.run}
         </button>
         <div className="min-h-[76px] rounded-xl border border-outline bg-paper p-4">

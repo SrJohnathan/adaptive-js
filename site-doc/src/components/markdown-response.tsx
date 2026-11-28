@@ -73,7 +73,6 @@ function buildMarkdown(
       return document(
         `${c.heroTitle} ${c.heroAccent}`,
         c.heroDescription,
-        c.noNpm,
         code(c.counterCode, "tsx"),
         section(c.architecture.title, c.architecture.description, titledItems(c.architecture.items)),
         section(c.included.title, c.included.description, titledItems(c.included.items)),
@@ -88,14 +87,11 @@ function buildMarkdown(
       return document(
         c.title,
         c.description,
-        callout(c.scaffoldTitle, c.scaffoldText),
-        section(c.monorepo.title, c.monorepo.description, code(c.monorepo.commands, "bash"), c.monorepo.text),
         section(
           c.project.title,
           c.project.description,
-          code(snippets.localPackage, "json"),
+          code(c.project.commands, "bash"),
           c.project.text,
-          callout(c.project.calloutTitle, c.project.calloutText),
         ),
         section(
           c.files.title,
@@ -112,8 +108,6 @@ function buildMarkdown(
           c.run.description,
           code(c.run.commands, "bash"),
           c.run.text,
-          callout(c.run.commandsTitle, c.run.commandsText),
-          callout(c.run.docsTitle, c.run.docsText),
           `[${c.run.next}](/fundamentos) · [${c.run.action}](/server-actions)`,
         ),
       );

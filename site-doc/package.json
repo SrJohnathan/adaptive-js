@@ -6,13 +6,15 @@
   "scripts": {
     "dev": "node ../packages/ci/dist/index.js dev .",
     "build": "node ../packages/ci/dist/index.js build . --preset vercel",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "vercel-publish": "node ../packages/ci/dist/index.js build . --preset vercel  && vercel deploy --prebuilt --prod",
+    "vercel-local": "node ../packages/ci/dist/index.js build . --preset vercel  && vercel dev"
   },
   "dependencies": {
-    "@adaptive-js/ci": "file:../packages/ci",
-    "@adaptive-js/extension-i18n": "file:../extension/i18n",
-    "@adaptive-js/extension-lucide-animation-icons": "file:../extension/lucide-animation-icons",
-    "@adaptive-js/web": "file:../packages/web"
+    "@adaptive-js/ci": "^0.0.2",
+    "@adaptive-js/extension-i18n": "^0.0.2",
+    "@adaptive-js/extension-lucide-animation-icons": "^0.0.2",
+    "@adaptive-js/web": "^0.0.2"
   },
   "devDependencies": {
     "@types/node": "^25.6.0",

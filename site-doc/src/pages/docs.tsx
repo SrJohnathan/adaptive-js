@@ -18,8 +18,8 @@ const featureMeta: { icon: IconName; href: string }[] = [
 ];
 
 const stepMeta: { href: string; icon: IconName }[] = [
-  { href: "/instalacao#monorepo", icon: "terminal" },
   { href: "/instalacao#projeto", icon: "package" },
+  { href: "/instalacao#executar", icon: "terminal" },
   { href: "/instalacao#tailwind", icon: "sparkles" },
 ];
 

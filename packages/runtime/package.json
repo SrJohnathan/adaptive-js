@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/runtime",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Runtime helpers for AdaptiveJS routing and server actions.",
   "keywords": [
     "adaptive-js",

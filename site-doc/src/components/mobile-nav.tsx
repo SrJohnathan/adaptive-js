@@ -104,9 +104,6 @@ export function Sidebar({
   navigation: NavGroup[];
   labels: {
     navigation: string;
-    localPackages: string;
-    localPackagesDescription: string;
-    viewInstallation: string;
   };
 }) {
   const [ready, setReady] = signal(false);
@@ -155,11 +152,6 @@ export function Sidebar({
           </div>
         </div>
       ))}
-      <div className="rounded-2xl border border-outline bg-surface p-4 shadow-elevation-1">
-        <div className="mb-2 flex items-center gap-2 text-xs font-bold text-ink"><Icon name="package" size={15} className="text-leaf" /> {labels.localPackages}</div>
-        <p className="text-[0.7rem] leading-5 text-muted">{labels.localPackagesDescription}</p>
-        <a href="/instalacao" className="mt-3 inline-flex items-center gap-1 text-[0.7rem] font-bold text-leaf hover:underline">{labels.viewInstallation} <Icon name="arrow-right" size={12} /></a>
-      </div>
     </nav>
   );
 }

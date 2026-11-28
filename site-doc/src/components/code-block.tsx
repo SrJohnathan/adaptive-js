@@ -10,7 +10,7 @@ type Token = {
 
 const tokenClasses: Record<Exclude<TokenKind, "plain">, string> = {
   comment: "text-slate-300 italic",
-  string: "text-emerald-300",
+  string: "text-sky-300",
   keyword: "text-fuchsia-300",
   number: "text-orange-300",
   tag: "text-amber-300",
@@ -74,13 +74,13 @@ export function CodeBlock({ code, title, language = "tsx" }: { code: string; tit
   const tokens = tokenize(code, language);
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-2xl border border-outline bg-[#122d26] shadow-elevation-3">
+    <div className="not-prose my-6 overflow-hidden rounded-sm bg-[#080c13]">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/[0.035] px-4 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="flex gap-1.5" aria-hidden="true">
             <span className="h-2 w-2 rounded-full bg-[#ff7b6b]" />
             <span className="h-2 w-2 rounded-full bg-[#f4c95d]" />
-            <span className="h-2 w-2 rounded-full bg-[#89c97a]" />
+            <span className="h-2 w-2 rounded-full bg-[#4d9fff]" />
           </span>
           <span className="truncate font-mono text-[0.68rem] text-white/70">{title ?? language}</span>
         </div>
@@ -93,7 +93,7 @@ export function CodeBlock({ code, title, language = "tsx" }: { code: string; tit
           }}
         />
       </div>
-      <pre className="code-scroll whitespace-pre overflow-x-auto p-5 font-mono text-[0.78rem] leading-7 text-[#d8e8dd]"><code className={`language-${language}`}>{tokens.map((token, index) => token.kind === "plain" ? token.value : <span key={index} className={tokenClasses[token.kind]}>{token.value}</span>)}</code></pre>
+      <pre className="code-scroll whitespace-pre overflow-x-auto p-5 font-mono text-[0.78rem] leading-7 text-[#dce7f7]"><code className={`language-${language}`}>{tokens.map((token, index) => token.kind === "plain" ? token.value : <span key={index} className={tokenClasses[token.kind]}>{token.value}</span>)}</code></pre>
     </div>
   );
 }

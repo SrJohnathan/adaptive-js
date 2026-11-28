@@ -585,6 +585,18 @@ AdaptiveJS uses a DOM-first hydration strategy:
 
 Keyed reactive blocks and `Reveal` keep branch identity stable across signal updates on both `"client"` and `"hydrate"` paths.
 
+### Debugging hydration
+
+Hydration diagnostics are **off by default**, including in production. Enable them only when needed:
+
+| How | Scope |
+| --- | --- |
+| `ADAPTIVE_PUBLIC_DEBUG_HYDRATION=true` | build-time; inlined into the client bundle |
+| `window.__ADAPTIVE_DEBUG_HYDRATION__ = true` | that browser tab, at runtime |
+| dev server panel | sets `window.__ADAPTIVE_DEVTOOLS__ = true` automatically |
+
+With the flag on, mismatches print the `[Adaptive Hydration]` trace (boundaries, collected bindings, server manifest) and are kept in `window.__ADAPTIVE_HYDRATION_TRACE__`. Without it, the runtime recovers silently and only real hydration errors still go to `console.error`.
+
 ## Tooling (`@adaptive-js/ci`)
 
 - **Rolldown** for client bundles
@@ -639,6 +651,8 @@ npm run dev
 
 The scaffold uses Tailwind 4 and includes an SSR page with a hydrated counter.
 
+During creation the CLI asks which optional extensions to install. Pass `--ext <list>` or `--no-ext` to skip the prompt, and `--local` to wire the app to this checkout.
+
 To use the packages from this checkout instead, build the monorepo and run the scaffold with `--local`:
 
 ```bash
@@ -649,7 +663,7 @@ npm install
 npm run dev --workspace my-app
 ```
 
-The `--local` flag points `@adaptive-js/web` and `@adaptive-js/ci` to this checkout with `file:` dependencies.
+The `--local` flag points `@adaptive-js/adapter`, `@adaptive-js/web`, `@adaptive-js/ci` and `@adaptive-js/shared` to this checkout with `file:` dependencies.
 
 ## Monorepo scripts
 

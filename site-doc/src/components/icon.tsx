@@ -87,9 +87,9 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
-        <rect width="64" height="64" rx="18" fill="#173f35" />
-        <path d="M15 45 29 16h6l14 29h-9l-3-7H27l-3 7H15Zm14-14h6l-3-8-3 8Z" fill="#d9f99d" />
-        <circle cx="47" cy="17" r="5" fill="#d9f99d" />
+        <rect width="64" height="64" rx="12" fill="#0b1d36" />
+        <path d="M15 45 29 16h6l14 29h-9l-3-7H27l-3 7H15Zm14-14h6l-3-8-3 8Z" fill="#8bc5ff" />
+        <circle cx="47" cy="17" r="5" fill="#4d9fff" />
       </svg>
       {!compact && (
         <span className="flex items-baseline gap-1.5">

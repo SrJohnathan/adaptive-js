@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/extension-i18n",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Reactive internationalization utilities for AdaptiveJS applications.",
   "keywords": [
     "adaptive-js",
@@ -48,7 +48,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@adaptive-js/web": "0.0.1"
+    "@adaptive-js/web": "0.0.2"
   },
   "devDependencies": {
     "@types/node": "^25.6.0",

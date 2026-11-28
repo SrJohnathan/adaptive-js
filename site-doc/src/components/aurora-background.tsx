@@ -8,8 +8,8 @@ export interface AuroraBackgroundProps {
 }
 
 const defaultGradientColors: [string, string] = [
-  "rgba(28,74,55,0.18)",
-  "rgba(156,196,113,0.16)",
+  "rgba(27,91,171,0.2)",
+  "rgba(46,129,230,0.12)",
 ];
 
 export function AuroraBackground({

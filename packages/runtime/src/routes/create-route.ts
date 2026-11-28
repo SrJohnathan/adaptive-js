@@ -127,6 +127,10 @@ export async function createRouter(
 
     const uri = parseUrl(url);
 
+    // O metadata recebe a URL absoluta (canonical/og:url dependem da origem).
+    // `url` chega como path ("/api"); a URL completa está em `request.url`.
+    const absoluteUrl = resolveAbsoluteUrl(url, options?.request);
+
     const pathname = uri.pathname;
 
 
@@ -139,7 +143,7 @@ export async function createRouter(
     if (!routeMatch) {
         return renderNotFoundResponse({
             notFoundPage,
-            url,
+            url: absoluteUrl,
             pathname: uri.pathname,
             query: uri.query,
             request: options?.request,
@@ -169,7 +173,7 @@ export async function createRouter(
     if (element?.__type === "not-found") {
         return renderNotFoundResponse({
             notFoundPage,
-            url,
+            url: absoluteUrl,
             pathname: uri.pathname,
             query: uri.query,
             request: options?.request,
@@ -186,7 +190,7 @@ export async function createRouter(
     const metadata = await resolveMetadata(
         routeMatch.metadata,
         {
-            url,
+            url: absoluteUrl,
             pathname: uri.pathname,
             params: routeMatch.params ?? {},
             query: uri.query
@@ -424,6 +428,18 @@ async function resolveMetadata(
     }
 
     return resolver;
+}
+
+function resolveAbsoluteUrl(url: string, request?: AdaptiveRouteRequest): string {
+    if (!request?.url) {
+        return url;
+    }
+
+    try {
+        return new URL(url, request.url).href;
+    } catch {
+        return url;
+    }
 }
 
 function parseUrl(fullUrl: string) {

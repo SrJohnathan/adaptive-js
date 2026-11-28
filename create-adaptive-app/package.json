@@ -1,7 +1,7 @@
 {
   "name": "@adaptive-js/create-adaptive-app",
-  "version": "0.1.8",
-  "description": "Scaffold a local AdaptiveJS application with Tailwind 4.",
+  "version": "0.1.9",
+  "description": "Create an AdaptiveJS application with SSR, DOM-first hydration, and Tailwind 4.",
   "keywords": [
     "adaptive-js",
     "create",
@@ -22,7 +22,7 @@
   },
   "type": "module",
   "bin": {
-    "create-adaptive-app": "./index.mjs"
+    "create-adaptive-app": "index.mjs"
   },
   "files": [
     "index.mjs",

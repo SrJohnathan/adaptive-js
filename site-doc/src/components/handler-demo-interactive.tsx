@@ -37,8 +37,8 @@ export function HandlerDemoSender({ labels }: { labels: HandlerDemoLabels }) {
       <button type="button" onClick={() => notify()} className="material-button material-button-secondary mt-2 h-9 w-full text-xs">
         {labels.noPayload}
       </button>
-      <div className="mt-5 rounded-xl bg-[#122d26] px-3.5 py-3 font-mono text-[0.66rem] leading-6 text-[#d8e8dd]">
-        <span className="text-fuchsia-300">const</span> notify = <span className="text-sky-300">useHandler</span>(<span className="text-emerald-300">"{handlerName}"</span>);
+      <div className="mt-5 rounded-xl bg-[#080c13] px-3.5 py-3 font-mono text-[0.66rem] leading-6 text-[#dce7f7]">
+        <span className="text-fuchsia-300">const</span> notify = <span className="text-sky-300">useHandler</span>(<span className="text-sky-300">"{handlerName}"</span>);
       </div>
     </div>
   );
