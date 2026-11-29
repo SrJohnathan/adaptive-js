@@ -56,6 +56,10 @@ function serializeValue(value: any, seen: WeakSet<object>): any {
     const component = ((props: Record<string, any> = {}) => {
       // "hydrate" significa "o server renderizou, o client assume depois", entao
       // serverRender sempre entra. "client" so renderiza aqui se a flag ligar.
+      // O modo efetivo e local ao render: reescrever `mode` (que vive no
+      // closure da factory) deixaria a ilha presa em "hydrate" depois do
+      // primeiro render com a flag desligada.
+      let effectiveMode = mode;
       let inner: any = null;
       if (typeof serverRender === "function") {
         if (!isClient || isClientEnabled()) {
@@ -63,15 +67,15 @@ function serializeValue(value: any, seen: WeakSet<object>): any {
         } else {
           // Ilha client desligada: o placeholder mostra onde ela vai aparecer.
           inner = buildPlaceholder(moduleId, exportName);
-          mode = CLIENT_BOUNDARY_MODE_HYDRATE
+          effectiveMode = CLIENT_BOUNDARY_MODE_HYDRATE
         }
       } else if (isClient && !isClientEnabled()) {
         inner = buildPlaceholder(moduleId, exportName);
-        mode = CLIENT_BOUNDARY_MODE_HYDRATE
+        effectiveMode = CLIENT_BOUNDARY_MODE_HYDRATE
       }
 
       return createElement(CLIENT_BOUNDARY_TAG, {
-        "data-adaptive-client-mode": mode,
+        "data-adaptive-client-mode": effectiveMode,
         "data-adaptive-client-module": moduleId,
         "data-adaptive-client-export": exportName,
         "data-adaptive-client-props": serializeClientProps(stripChildrenFromProps(props)),

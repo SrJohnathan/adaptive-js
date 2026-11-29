@@ -439,7 +439,7 @@ export class EventSource<T> implements ReactiveSource {
         if (Object.is(this.value, next)) return;
         this.value = next;
         debugSignalLog("set", next, "subs:", this.subscribers.size);
-        for (const sub of [...this.subscribers]) system.scheduleFromSource(sub, this);
+        for (const sub of Array.from(this.subscribers)) system.scheduleFromSource(sub, this);
     }
 
     update(fn: (prev: T) => T) { this.set(fn(this.value)); }

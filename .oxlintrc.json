@@ -24,6 +24,14 @@
     "import/no-self-import": "error",
     "import/no-duplicates": "error"
   },
+  "overrides": [
+    {
+      "files": ["packages/devtools/src/hydration-panel.ts"],
+      "rules": {
+        "no-useless-escape": "off"
+      }
+    }
+  ],
   "ignorePatterns": [
     "**/dist/**",
     "**/node_modules/**",

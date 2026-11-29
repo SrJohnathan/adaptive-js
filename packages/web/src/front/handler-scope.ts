@@ -9,7 +9,11 @@
 
 export type HandlerCallback<TPayload = any> = (payload?: TPayload) => void;
 let isDispatchingHandler = false;
+
+// Um aviso por handler id, para não inundar o console. O teto evita que uma
+// aplicação que gera ids dinâmicos faça o Set crescer indefinidamente.
 const missingScopeWarnings = new Set<string>();
+const MAX_MISSING_SCOPE_WARNINGS = 50;
 
 export type HandlerScope = {
     id: number;
@@ -19,12 +23,20 @@ export type HandlerScope = {
     handlers: Map<string, HandlerCallback>;
 };
 
+// Registro do handler dentro do scope que o criou. Guardar o scope aqui é o que
+// permite limpar os dois lados (registry global e scope.handlers) sem manter um
+// índice paralelo de id -> scope.
+type HandlerRegistration = {
+    scope: HandlerScope;
+    callback: HandlerCallback;
+};
+
 let currentHandlerScope: HandlerScope | null = null;
 let nextHandlerScopeId = 1;
 
 // registry global:
-// id do handler -> scope -> callback
-const handlers = new Map<string, Map<number, HandlerCallback>>();
+// id do handler -> scope -> registro
+const handlers = new Map<string, Map<number, HandlerRegistration>>();
 
 export function createHandlerScope(label?: string): HandlerScope {
     return {
@@ -49,12 +61,12 @@ export function cleanupHandlerScope(scope: HandlerScope) {
     for (const id of scope.handlers.keys()) {
         const group = handlers.get(id);
 
-        if (group) {
-            group.delete(scope.id);
+        if (!group) continue;
 
-            if (group.size === 0) {
-                handlers.delete(id);
-            }
+        group.delete(scope.id);
+
+        if (group.size === 0) {
+            handlers.delete(id);
         }
     }
 
@@ -75,7 +87,11 @@ export function createHandler<TPayload = any>(
     }
 
     if (!currentHandlerScope) {
-        if (typeof window !== "undefined" && !missingScopeWarnings.has(id)) {
+        if (
+            typeof window !== "undefined" &&
+            !missingScopeWarnings.has(id) &&
+            missingScopeWarnings.size < MAX_MISSING_SCOPE_WARNINGS
+        ) {
             missingScopeWarnings.add(id);
             console.warn(
                 `[Adaptive Handler] createHandler("${id}") foi ignorado porque não existe um HandlerScope ativo. ` +
@@ -100,7 +116,7 @@ export function createHandler<TPayload = any>(
         handlers.set(id, group);
     }
 
-    group.set(scope.id, cb);
+    group.set(scope.id, { scope, callback: cb });
 }
 
 export function useHandler<TPayload = any>(id: string) {
@@ -110,8 +126,10 @@ export function useHandler<TPayload = any>(id: string) {
 
         isDispatchingHandler = true;
         try {
-            for (const callback of [...group.values()]) {
-                callback(payload);
+            // snapshot: um handler pode remover ou registrar durante o dispatch
+            const snapshot = Array.from(group.values());
+            for (const registration of snapshot) {
+                registration.callback(payload);
             }
         } finally {
             isDispatchingHandler = false;
@@ -125,19 +143,26 @@ export function hasHandler(id: string): boolean {
 
 export function clearHandlers(id?: string) {
     if (id) {
-        const group = handlers.get(id);
-
-        if (group) {
-            for (const scopeId of group.keys()) {
-                // não temos acesso direto ao scope aqui,
-                // então só limpa o registry global
-                group.delete(scopeId);
-            }
-        }
-
-        handlers.delete(id);
+        clearHandlerGroup(id);
         return;
     }
 
-    handlers.clear();
+    // snapshot: clearHandlerGroup remove entradas do registry
+    for (const handlerId of Array.from(handlers.keys())) {
+        clearHandlerGroup(handlerId);
+    }
+}
+
+// Limpa os dois lados: o registry global e o scope que registrou o handler.
+// Só apagar do registry deixaria scope.handlers apontando para um handler que
+// não existe mais.
+function clearHandlerGroup(id: string) {
+    const group = handlers.get(id);
+    if (!group) return;
+
+    for (const registration of group.values()) {
+        registration.scope.handlers.delete(id);
+    }
+
+    handlers.delete(id);
 }

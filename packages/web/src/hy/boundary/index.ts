@@ -96,11 +96,14 @@ function hydrateClientComponentsNow(moduleId: string, exportsMap: Record<string,
     if (boundary.hasChildren) {
       props.children = boundary.mode === "hydrate" ? createElement(HYDRATE_SLOT_TAG, { hydrate: true }) : collectSiblingNodesBetween(boundary.start, boundary.end);
     }
-    const prev = clientBoundaryScopes.get(boundary.start);
-    if (prev) { cleanupEventsScope(prev.scope); cleanupHandlerScope(prev.handlerScope); }
+    releaseBoundaryScope(boundary.start);
     const nextScope = createEventsScope(`client:${moduleId}:${boundary.exportName}`);
     const nextHandlerScope = createHandlerScope(`handler:${moduleId}:${boundary.exportName}`);
     mountedClientBoundaries.add(boundary.start);
+    // Os marcadores são removidos depois da hidratação, então o container de
+    // montagem é o único sinal de conectividade que sobra quando a boundary
+    // não renderiza nós.
+    const mountParent = boundary.start.parentNode;
     let mountedNodes: Node[] = [];
     mountedNodes = runWithEffectScope(nextScope, () => runWithHandlerScope(nextHandlerScope, () => {
       if (boundary.mode === CLIENT_BOUNDARY_MODE_CLIENT) return mountClientComponentBetweenMarkers(boundary.start, boundary.end, Component, props);
@@ -108,10 +111,12 @@ function hydrateClientComponentsNow(moduleId: string, exportsMap: Record<string,
       return [];
     }));
     reportDevtoolsBoundary({ moduleId, exportName: boundary.exportName, mode: boundary.mode, boundaryId: boundary.boundaryId });
-    clientBoundaryScopes.set(boundary.start, {
-      scope: nextScope, handlerScope: nextHandlerScope,
-      isConnected: () => mountedNodes.length > 0 ? mountedNodes.some((n) => n.isConnected) : Boolean(document.body?.isConnected),
-      isWithin: (container) => mountedNodes.length > 0 ? mountedNodes.some((n) => container.contains(n)) : true
+    registerBoundaryScope({
+      key: boundary.start,
+      scope: nextScope,
+      handlerScope: nextHandlerScope,
+      nodes: () => mountedNodes,
+      fallbackConnected: () => Boolean(mountParent?.isConnected)
     });
   });
 
@@ -128,8 +133,7 @@ function hydrateClientComponentsNow(moduleId: string, exportsMap: Record<string,
     if (node.dataset.adaptiveClientHasChildren === "true") {
       props.children = mode === "hydrate" ? createElement(HYDRATE_SLOT_TAG, { hydrate: true }) : Array.from(node.childNodes);
     }
-    const prev = clientBoundaryScopes.get(node);
-    if (prev) { cleanupEventsScope(prev.scope); cleanupHandlerScope(prev.handlerScope); }
+    releaseBoundaryScope(node);
     mountedClientBoundaries.add(node);
     const nextHandlerScope = createHandlerScope(`handler:${moduleId}:${exportName}`);
     const nextScope = createEventsScope(`client:${moduleId}:${exportName}`);
@@ -139,11 +143,87 @@ function hydrateClientComponentsNow(moduleId: string, exportsMap: Record<string,
       return [];
     }));
     reportDevtoolsBoundary({ moduleId, exportName, mode, boundaryId, boundaryIdSource: "element" });
-    clientBoundaryScopes.set(node, {
-      scope: nextScope, handlerScope: nextHandlerScope,
-      isConnected: () => mountedNodes.length > 0 ? mountedNodes.some((c) => c.isConnected) : node.isConnected,
-      isWithin: (container) => mountedNodes.length > 0 ? mountedNodes.some((c) => container.contains(c)) : container.contains(node)
+    registerBoundaryScope({
+      key: node,
+      scope: nextScope,
+      handlerScope: nextHandlerScope,
+      nodes: () => mountedNodes,
+      fallbackConnected: () => node.isConnected
     });
     cleanupClientBoundaryAttributes(node);
   });
+}
+
+function registerBoundaryScope(config: {
+  key: Node;
+  scope: ReturnType<typeof createEventsScope>;
+  handlerScope: ReturnType<typeof createHandlerScope>;
+  nodes: () => Node[];
+  fallbackConnected: () => boolean;
+}) {
+  clientBoundaryScopes.set(config.key, {
+    scope: config.scope,
+    handlerScope: config.handlerScope,
+    nodes: config.nodes,
+    isConnected: () => {
+      const mounted = config.nodes();
+      // Boundary que não renderiza nós: os marcadores já saíram do DOM, então
+      // quem responde pela conectividade é o container onde ela foi montada.
+      return mounted.length > 0
+          ? mounted.some((node) => node.isConnected)
+          : config.fallbackConnected();
+    }
+  });
+}
+
+function releaseBoundaryScope(key: Node) {
+  const record = clientBoundaryScopes.get(key);
+  if (!record) return;
+
+  cleanupEventsScope(record.scope);
+  cleanupHandlerScope(record.handlerScope);
+  clientBoundaryScopes.delete(key);
+}
+
+/**
+ * Descarta o estado de runtime das boundaries contidas em `container` (ou nele
+ * mesmo), sem tocar no DOM. Devolve quantas boundaries foram descartadas.
+ *
+ * O runtime não tem como saber que um nó saiu do DOM por fora do ciclo de
+ * desmontagem. Se você esvaziar ou remover um container na mão, chame esta
+ * função antes: sem isso os handlers e efeitos das boundaries antigas continuam
+ * registrados e recebem broadcast até a próxima hidratação.
+ *
+ * ```ts
+ * const root = document.querySelector("#modal");
+ * disposeBoundary(root);
+ * root.innerHTML = "";
+ * ```
+ */
+export function disposeBoundary(container: Node): number {
+  let disposed = 0;
+
+  for (const [node, record] of clientBoundaryScopes.entries()) {
+    if (!isBoundaryWithin(container, node, record.nodes())) continue;
+
+    mountedClientBoundaries.delete(node);
+    releaseBoundaryScope(node);
+    disposed += 1;
+  }
+
+  return disposed;
+}
+
+function isBoundaryWithin(container: Node, node: Node, mountedNodes: Node[]): boolean {
+  if (node === container) return true;
+  if (containsNode(container, node)) return true;
+
+  // O marcador usado como chave some do DOM depois da hidratação, então a
+  // contenção precisa olhar para os nós que a boundary realmente montou.
+  return mountedNodes.some((mounted) => mounted === container || containsNode(container, mounted));
+}
+
+function containsNode(container: Node, node: Node): boolean {
+  const contains = (container as unknown as ParentNode).contains;
+  return typeof contains === "function" ? contains.call(container, node) : false;
 }

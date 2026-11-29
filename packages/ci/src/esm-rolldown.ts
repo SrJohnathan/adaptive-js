@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import {build, type Plugin} from "rolldown";
 import {extractExports, getHydratableDirective, markClientExportsPlugin, normalizeEntryId} from "./utilly.js";
 import {applyThunkTransform} from "./thunk-transform.js";
+import {minifyCss} from "./css-minify.js";
 import {ExternalPattern} from "./load-adaptive-config.js";
 //import {adaptiveBoundariesPlugin} from "./diretriz.js";
 
@@ -473,16 +474,6 @@ function adaptiveCssPlugin(options: { minify?: boolean } = {}): Plugin {
             },
         },
     };
-}
-
-/** Minify CSS bem simples (espaço/comentários). Suficiente para produção básica. */
-function minifyCss(css: string): string {
-    return css
-        .replace(/\/\*[\s\S]*?\*\//g, "")
-        .replace(/\s+/g, " ")
-        .replace(/\s*([{}:;,])\s*/g, "$1")
-        .replace(/;}/g, "}")
-        .trim();
 }
 
 /**

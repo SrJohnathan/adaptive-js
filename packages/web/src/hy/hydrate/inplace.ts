@@ -4,9 +4,8 @@
  * VNode é efêmero, serve só para extrair eventos/refs e ligar ao DOM do server
  */
 import { CONTEXT_PROVIDER_TAG } from "../../front/context-runtime.js";
-import { runWithContext, untrack } from "../../reactive/index.js";
+import { events, runWithContext, untrack } from "../../reactive/index.js";
 import { createReactiveEffect } from "../../reactive/events.js";
-import { events } from "../../reactive/index.js";
 import { resolveDomAttributeName, shouldAssignAsProperty } from "./dom.js";
 import { bindDelegatedEvent } from "./events.js";
 import { bindRef } from "./props.js";
@@ -65,7 +64,7 @@ export function hydrateVNodeAgainstDOM(vnode: any, cursor: DomCursor) {
   }
   if (typeof vnode.tag === "function") {
     let resolved: any;
-    try { resolved = untrack(() => vnode.tag({ ...(vnode.props ?? {}), children: vnode.children ?? [] })); } catch (err) { console.error("[inplace] resolve failed", err); return; }
+    try { resolved = untrack(() => vnode.tag({ ...vnode.props, children: vnode.children ?? [] })); } catch (err) { console.error("[inplace] resolve failed", err); return; }
     for (const child of normalizeVNodeList(resolved)) hydrateVNodeAgainstDOM(child, cursor);
     return;
   }
@@ -100,7 +99,7 @@ function hydrateVNodeAgainstDOMInside(vnode: any, parentEl: Element, cursor: { n
   }
   if (typeof vnode.tag === "function") {
     let resolved: any;
-    try { resolved = untrack(() => vnode.tag({ ...(vnode.props ?? {}), children: vnode.children ?? [] })); } catch { return; }
+    try { resolved = untrack(() => vnode.tag({ ...vnode.props, children: vnode.children ?? [] })); } catch { return; }
     for (const child of normalizeVNodeList(resolved)) hydrateVNodeAgainstDOMInside(child, parentEl, cursor);
     return;
   }

@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/components",
-  "version": "0.0.2",
+  "version": "0.0.4",
   "description": "High-performance UI primitives for AdaptiveJS.",
   "keywords": [
     "adaptive-js",
@@ -44,7 +44,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@adaptive-js/web": "0.0.2"
+    "@adaptive-js/web": "0.0.4"
   },
   "devDependencies": {
     "typescript": "^6.0.3"

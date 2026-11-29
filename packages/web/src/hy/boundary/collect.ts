@@ -23,7 +23,7 @@ function describeBindingOrigin(state: { componentPath: string[] }, propKey?: str
   return propKey ? `${chain} :: ${propKey}` : chain;
 }
 function resolveComponentProps(node: any) {
-  const props = { ...(node.props ?? {}) };
+  const props = { ...node.props };
   const children = node.children ?? node.props?.children;
   if (children != null) props.children = children;
   return props;

@@ -58,7 +58,7 @@ export function markClientExport(
  * Continua sendo executado só no bundle do browser - no SSR puro nada chama
  * isto, e hy/boundary não toca em window/document no topo do módulo.
  */
-export { hydrateClientComponents } from "./hy/boundary/index.js";
+export { disposeBoundary, hydrateClientComponents } from "./hy/boundary/index.js";
 export {
   HYDRATION_ERROR_EVENT,
   HYDRATION_MISMATCH_EVENT,

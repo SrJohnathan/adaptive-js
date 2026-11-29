@@ -21,6 +21,7 @@ import { bundleClientEntries, writeServerModulesManifest } from "./esm-rolldown.
 import { buildServerFile } from "./transpile-jsx.js";
 import {loadAdaptiveConfig} from "./load-adaptive-config.js";
 import {notifyLiveReload} from "./live-reload.js";
+import {minifyCss} from "./css-minify.js";
 
 
 type BuildOptionsAdaptive = {
@@ -517,14 +518,7 @@ async function minifyStaticAssets(dir: string): Promise<void> {
 
         const css = await fs.readFile(full, "utf8");
 
-        const minified = css
-            .replace(/\/\*[\s\S]*?\*\//g, "")
-            .replace(/\s+/g, " ")
-            .replace(/\s*([{}:;,])\s*/g, "$1")
-            .replace(/;}/g, "}")
-            .trim();
-
-        await fs.writeFile(full, minified);
+        await fs.writeFile(full, minifyCss(css));
     }
 }
 

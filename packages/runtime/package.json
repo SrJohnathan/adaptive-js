@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/runtime",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "Runtime helpers for AdaptiveJS routing and server actions.",
   "keywords": [
     "adaptive-js",
@@ -44,7 +44,7 @@
   },
   "dependencies": {
     "@adaptive-js/shared": "0.0.1",
-    "@adaptive-js/ssr": "0.0.1",
+    "@adaptive-js/ssr": "0.0.2",
     "fast-glob": "^3.3.3"
   },
   "devDependencies": {

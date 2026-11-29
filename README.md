@@ -482,7 +482,17 @@ export default function Page() {
 }
 ```
 
-Handlers are a **broadcast** mechanism: every mounted component registered with the same name receives the payload. Use a unique, feature-level name to avoid unintended listeners. Handler scopes are cleaned when a boundary remounts; cleanup of disconnected boundaries is still incomplete in this checkout.
+Handlers are a **broadcast** mechanism: every mounted component registered with the same name receives the payload. Use a unique, feature-level name to avoid unintended listeners. Handler scopes are cleaned when a boundary remounts and when the runtime sweeps a disconnected boundary during hydration — that covers SPA navigation, where the router replaces the root content and the old nodes never go through the remount path.
+
+If you empty or remove a container by hand, call `disposeBoundary(container)` first. The runtime cannot detect that a node left the DOM outside the unmount cycle, so without it the old handlers keep receiving broadcasts until the next hydration:
+
+```ts
+import { disposeBoundary } from "@adaptive-js/web";
+
+const root = document.querySelector("#modal");
+disposeBoundary(root);
+root.innerHTML = "";
+```
 
 ## Server Actions
 
@@ -651,7 +661,7 @@ npm run dev
 
 The scaffold uses Tailwind 4 and includes an SSR page with a hydrated counter.
 
-During creation the CLI asks which optional extensions to install. Pass `--ext <list>` or `--no-ext` to skip the prompt, and `--local` to wire the app to this checkout.
+During creation the CLI asks which optional extensions to install. Pass `--ext <list>` or `--no-ext` to skip the prompt, and `--local` to wire the app to this checkout. The package versions come from the registry (`latest` dist-tag), with the versions bundled in the CLI as the offline fallback — use `--no-latest` to force them.
 
 To use the packages from this checkout instead, build the monorepo and run the scaffold with `--local`:
 

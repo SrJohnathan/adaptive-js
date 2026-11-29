@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/ci",
-  "version": "0.0.2",
+  "version": "0.0.4",
   "description": "Build and development tooling for AdaptiveJS applications.",
   "keywords": [
     "adaptive-js",
@@ -54,14 +54,14 @@
     "@adaptive-js/adapter": "0.1.1",
     "@adaptive-js/core": "0.0.1",
     "@adaptive-js/devtools": "0.0.1",
-    "@adaptive-js/runtime": "0.0.2",
+    "@adaptive-js/runtime": "0.0.3",
     "@adaptive-js/shared": "0.0.1",
     "@adaptive-js/jsx": "0.0.1",
     "oxc-transform": "^0.128.0",
     "rolldown": "^1.2.6",
     "chokidar": "^5.0.0",
     "h3": "^2.0.1-rc.21",
-    "@adaptive-js/web": "0.0.2"
+    "@adaptive-js/web": "0.0.4"
   },
   "devDependencies": {
     "@types/node": "^25.6.0",

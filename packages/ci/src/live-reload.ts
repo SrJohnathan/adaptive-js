@@ -66,7 +66,8 @@ export function notifyLiveReload(buildId: string): void {
         `event: reload\n` +
         `data: ${JSON.stringify(payload)}\n\n`;
 
-    for (const res of [...sseClients]) {
+    // snapshot: o loop remove clientes desconectados do Set
+    for (const res of Array.from(sseClients)) {
         try {
             if (res.writableEnded) {
                 sseClients.delete(res);

@@ -10,7 +10,7 @@ export function getVNodeChildren(node: any): any[] {
 }
 
 export function resolveComponentProps(node: any) {
-  const props = { ...(node.props ?? {}) };
+  const props = { ...node.props };
   const children = getVNodeChildren(node);
   if (children.length > 0) {
     props.children = children.length === 1 ? children[0] : children;

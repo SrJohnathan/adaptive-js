@@ -3,9 +3,8 @@
  * renderToDOM - mount client-mode, sem hidratação, sem VDOM
  */
 import { CONTEXT_PROVIDER_TAG } from "../../front/context-runtime.js";
-import { runWithContext, untrack } from "../../reactive/index.js";
+import { events, runWithContext, untrack } from "../../reactive/index.js";
 import { createReactiveEffect } from "../../reactive/events.js";
-import { events } from "../../reactive/index.js";
 import { resolveChildNamespace, resolveDomAttributeName, shouldAssignAsProperty } from "./dom.js";
 import { applyStyleObject } from "./style.js";
 import {mountKeyedReactiveFunction} from "../keyed-reactive-block.js";
@@ -37,7 +36,7 @@ export function renderToDOM(vnode: any, namespace: string | null = null): Node {
     return fragment;
   }
   if (typeof vnode.tag === "function") {
-    return untrack(() => renderToDOM(vnode.tag({ ...(vnode.props ?? {}), children: vnode.children ?? [] }), namespace));
+    return untrack(() => renderToDOM(vnode.tag({ ...vnode.props, children: vnode.children ?? [] }), namespace));
   }
 
   const nextNamespace = resolveChildNamespace(vnode.tag, namespace);

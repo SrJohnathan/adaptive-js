@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/extension-auth",
-  "version": "0.0.2",
+  "version": "0.0.4",
   "description": "Server-first authentication and session primitives for AdaptiveJS applications.",
   "keywords": [
     "adaptive-js",
@@ -65,7 +65,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@adaptive-js/web": "0.0.2"
+    "@adaptive-js/web": "0.0.4"
   },
   "devDependencies": {
     "@types/node": "^25.6.0",

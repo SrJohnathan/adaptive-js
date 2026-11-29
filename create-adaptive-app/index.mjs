@@ -10,14 +10,14 @@ const monorepoRoot = path.resolve(__dirname, "..");
 
 // Kept in sync with packages/* and extension/* by scripts/check-packages.mjs.
 const ADAPTER_VERSION = "0.1.1";
-const WEB_VERSION = "0.0.2";
-const CI_VERSION = "0.0.2";
+const WEB_VERSION = "0.0.4";
+const CI_VERSION = "0.0.4";
 const SHARED_VERSION = "0.0.1";
-const EXT_COMPONENTS_VERSION = "0.0.2";
-const EXT_AUTH_VERSION = "0.0.2";
+const EXT_COMPONENTS_VERSION = "0.0.4";
+const EXT_AUTH_VERSION = "0.0.4";
 const EXT_SECURITY_VERSION = "0.0.1";
-const EXT_I18N_VERSION = "0.0.2";
-const EXT_ICONS_VERSION = "0.0.2";
+const EXT_I18N_VERSION = "0.0.4";
+const EXT_ICONS_VERSION = "0.0.4";
 
 const EXTENSIONS = [
   {
@@ -57,10 +57,21 @@ const EXTENSIONS = [
   },
 ];
 
+const CORE_PACKAGES = [
+  "@adaptive-js/adapter",
+  "@adaptive-js/ci",
+  "@adaptive-js/shared",
+  "@adaptive-js/web",
+];
+
+const REGISTRY_URL = (process.env.ADAPTIVE_REGISTRY_URL ?? "https://registry.npmjs.org").replace(/\/+$/, "");
+const LATEST_TIMEOUT_MS = 2500;
+
 const args = process.argv.slice(2);
 const positionals = [];
 const unsupportedOptions = [];
 let localMode = false;
+let noLatest = false;
 // undefined = ask, "" = none, "i18n,icons" = explicit list.
 let extensionSelection;
 
@@ -69,6 +80,11 @@ for (let index = 0; index < args.length; index += 1) {
 
   if (arg === "--local") {
     localMode = true;
+    continue;
+  }
+
+  if (arg === "--no-latest") {
+    noLatest = true;
     continue;
   }
 
@@ -97,7 +113,7 @@ for (let index = 0; index < args.length; index += 1) {
 }
 
 if (positionals.length === 0 || positionals.length > 1) {
-  console.error("Usage: create-adaptive-app <project-name> [--local] [--ext <list> | --no-ext]");
+  console.error("Usage: create-adaptive-app <project-name> [--local] [--ext <list> | --no-ext] [--no-latest]");
   console.error("");
   console.error("Extensions:");
   for (const extension of EXTENSIONS) {
@@ -108,7 +124,7 @@ if (positionals.length === 0 || positionals.length > 1) {
 
 if (unsupportedOptions.length > 0) {
   console.error(`Unsupported option: ${unsupportedOptions[0]}`);
-  console.error("Supported options: --local, --ext <list>, --no-ext");
+  console.error("Supported options: --local, --ext <list>, --no-ext, --no-latest");
   process.exit(1);
 }
 
@@ -130,12 +146,22 @@ try {
 }
 
 const selectedExtensions = await selectExtensions();
+const latest = await resolveLatestVersions(
+  [...CORE_PACKAGES, ...selectedExtensions.map((extension) => extension.packageName)],
+  { enabled: !localMode && !noLatest },
+);
 
-const replacements = createReplacements(targetDir);
+if (!localMode && !noLatest) {
+  console.log(latest.size > 0
+    ? "Using the latest published versions from the registry."
+    : "Could not reach the registry; using the versions bundled with this CLI.");
+}
+
+const replacements = createReplacements(targetDir, latest);
 await copyDir(templateDir, targetDir, replacements);
 
 if (selectedExtensions.length > 0) {
-  await addExtensionDependencies(targetDir, selectedExtensions);
+  await addExtensionDependencies(targetDir, selectedExtensions, latest);
 }
 
 console.log(`Adaptive app created at ${targetDir}`);
@@ -150,13 +176,48 @@ console.log(`  cd ${projectName}`);
 console.log("  npm install");
 console.log("  npm run dev");
 
-function createReplacements(targetDir) {
+/**
+ * Busca o dist-tag `latest` de cada pacote no registry. Timeout, erro de rede
+ * ou pacote inexistente caem no fallback: as versões embutidas neste arquivo,
+ * mantidas em sincronia com o monorepo por scripts/check-packages.mjs.
+ */
+async function resolveLatestVersions(packageNames, options) {
+  if (!options.enabled || packageNames.length === 0) return new Map();
+
+  const resolved = await Promise.all(packageNames.map(async (packageName) => {
+    try {
+      const response = await fetch(`${REGISTRY_URL}/${packageName}/latest`, {
+        headers: { accept: "application/vnd.npm.install-v1+json" },
+        signal: AbortSignal.timeout(LATEST_TIMEOUT_MS),
+      });
+
+      if (!response.ok) return null;
+
+      const body = await response.json();
+      const version = body?.version;
+
+      if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+        return null;
+      }
+
+      return [packageName, version];
+    } catch {
+      return null;
+    }
+  }));
+
+  return new Map(resolved.filter(Boolean));
+}
+
+function createReplacements(targetDir, latest) {
+  const dependency = (packageName, fallbackVersion) => `^${latest.get(packageName) ?? fallbackVersion}`;
+
   const replacements = {
     __APP_NAME__: appName,
-    __ADAPTER_DEP__: `^${ADAPTER_VERSION}`,
-    __WEB_DEP__: `^${WEB_VERSION}`,
-    __CI_DEP__: `^${CI_VERSION}`,
-    __SHARED_DEP__: `^${SHARED_VERSION}`,
+    __ADAPTER_DEP__: dependency("@adaptive-js/adapter", ADAPTER_VERSION),
+    __WEB_DEP__: dependency("@adaptive-js/web", WEB_VERSION),
+    __CI_DEP__: dependency("@adaptive-js/ci", CI_VERSION),
+    __SHARED_DEP__: dependency("@adaptive-js/shared", SHARED_VERSION),
     __ADAPTIVE_DEV__: "adaptive dev .",
     __ADAPTIVE_BUILD__: "adaptive build .",
   };
@@ -300,7 +361,7 @@ function resolveExtensionSelection(value) {
   return selected;
 }
 
-async function addExtensionDependencies(targetDir, extensions) {
+async function addExtensionDependencies(targetDir, extensions, latest) {
   const packageJsonPath = path.join(targetDir, "package.json");
   const packageJson = JSON.parse(await fs.readFile(packageJsonPath, "utf8"));
   const dependencies = packageJson.dependencies ?? {};
@@ -308,7 +369,7 @@ async function addExtensionDependencies(targetDir, extensions) {
   for (const extension of extensions) {
     dependencies[extension.packageName] = localMode
       ? `file:${localExtensionSpec(targetDir, extension)}`
-      : `^${extension.version}`;
+      : `^${latest.get(extension.packageName) ?? extension.version}`;
   }
 
   packageJson.dependencies = sortKeys(dependencies);

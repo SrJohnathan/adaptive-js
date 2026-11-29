@@ -90,6 +90,27 @@ test("client desligado troca serverRender por placeholder", () => {
   assert.doesNotMatch(html, /conteudo real/, "flag off: o serverRender nao pode executar");
 });
 
+test("client volta a 'client' quando a flag religa depois de um render desligado", () => {
+  // O mode vive no closure da factory. Se o render o reescrevesse, a ilha
+  // ficaria presa em "hydrate" nas renderizações seguintes.
+  const C = createClientComponent("components/client", "C", REAL);
+
+  const disabled = withEnv("0", () => C());
+  assert.equal(
+    disabled.props["data-adaptive-client-mode"],
+    "hydrate",
+    "flag desligada: o marcador vira hydrate",
+  );
+
+  const enabled = withEnv("1", () => C());
+  assert.equal(
+    enabled.props["data-adaptive-client-mode"],
+    "client",
+    "religar a flag precisa devolver o atributo para client",
+  );
+  assert.equal(enabled.children?.[0]?.tag, REAL, "com a flag ligada o serverRender volta a rodar");
+});
+
 test("placeholder so aparece em modo client", () => {
   const html = withEnv("0", () => {
     const H = createHydrateComponent("components/hydrate", "H", REAL);

@@ -3,12 +3,17 @@
  * Core SSR - renderNode é o único que conhece a árvore toda
  */
 
-import { CONTEXT_PROVIDER_TAG, getClientComponentMetadata, runWithServerContext } from "@adaptive-js/shared";
-import { isClientBoundaryTag, isHydrateSlotTag } from "@adaptive-js/shared";
-import { CLIENT_BOUNDARY_MODE_CLIENT } from "@adaptive-js/shared";
+import {
+  CLIENT_BOUNDARY_MODE_CLIENT,
+  CONTEXT_PROVIDER_TAG,
+  getClientComponentMetadata,
+  isClientBoundaryTag,
+  isHydrateSlotTag,
+  runWithServerContext,
+  serializeStyleLike
+} from "@adaptive-js/shared";
 import { FRAGMENT, SELF_CLOSING_TAGS, SVG_TAGS, SVG_ATTRIBUTE_NAME_MAP } from "./constants.js";
 import { escapeAttr, escapeHtml } from "./escape.js";
-import { serializeStyleLike } from "@adaptive-js/shared";
 import { getVNodeChildren, resolveComponentProps, safePreview } from "./children.js";
 import { resolveReactiveMarkerPair, resolveManifestKind, resolvePreview } from "./reactive.js";
 import { maybeAllocateHydrationId, appendManifestForProps, nextKey } from "./hydration.js";

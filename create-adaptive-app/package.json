@@ -1,6 +1,6 @@
 {
   "name": "@adaptive-js/create-adaptive-app",
-  "version": "0.1.9",
+  "version": "0.1.11",
   "description": "Create an AdaptiveJS application with SSR, DOM-first hydration, and Tailwind 4.",
   "keywords": [
     "adaptive-js",

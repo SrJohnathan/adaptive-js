@@ -19,6 +19,7 @@ import { renderToDOM } from "./render-to-dom.js";
 import { createReactiveEffect } from "../../reactive/events.js";
 
 import { findMarkerPairBetweenMarkers, findMarkerPairInRoot } from "./reactive-markers.js";
+import type { HydrationIndex, MarkerPair } from "./hydration-index.js";
 import { debugHydrationLog, warnMismatch } from "./mismatch.js";
 import type { HydrationInstruction } from "./types.js";
 import { collectSiblingNodesBetween } from "./markers.js";
@@ -60,29 +61,41 @@ function getVNodeTypeSignature(value: any): string {
   return typeof value;
 }
 
-export function findReactiveMarkers(root: ParentNode, id: string) {
-  return findMarkerPairInRoot(root, `${REACTIVE_CHILD_START}:${id}`, `${REACTIVE_CHILD_END}:${id}`);
+// O índice é opcional: sem ele o walk acontece por chamada (comportamento
+// antigo). applyHydrationInstructions passa um índice único por boundary.
+function pairInRoot(root: ParentNode, startMarker: string, endMarker: string, index?: HydrationIndex): MarkerPair {
+  return index ? index.markerPair(startMarker, endMarker) : findMarkerPairInRoot(root, startMarker, endMarker);
 }
-export function findReactiveMarkersBetweenMarkers(start: Comment, end: Comment, id: string) {
-  return findMarkerPairBetweenMarkers(start, end, `${REACTIVE_CHILD_START}:${id}`, `${REACTIVE_CHILD_END}:${id}`);
+
+function pairBetween(start: Comment, end: Comment, startMarker: string, endMarker: string, index?: HydrationIndex): MarkerPair {
+  return index
+    ? index.markerPair(startMarker, endMarker)
+    : findMarkerPairBetweenMarkers(start, end, startMarker, endMarker);
 }
-export function findReactiveStructMarkers(root: ParentNode, id: string) {
-  return findMarkerPairInRoot(root, `${REACTIVE_STRUCT_START}:${id}`, `${REACTIVE_STRUCT_END}:${id}`);
+
+export function findReactiveMarkers(root: ParentNode, id: string, index?: HydrationIndex) {
+  return pairInRoot(root, `${REACTIVE_CHILD_START}:${id}`, `${REACTIVE_CHILD_END}:${id}`, index);
 }
-export function findReactiveStructMarkersBetweenMarkers(start: Comment, end: Comment, id: string) {
-  return findMarkerPairBetweenMarkers(start, end, `${REACTIVE_STRUCT_START}:${id}`, `${REACTIVE_STRUCT_END}:${id}`);
+export function findReactiveMarkersBetweenMarkers(start: Comment, end: Comment, id: string, index?: HydrationIndex) {
+  return pairBetween(start, end, `${REACTIVE_CHILD_START}:${id}`, `${REACTIVE_CHILD_END}:${id}`, index);
 }
-export function findReactiveListMarkers(root: ParentNode, id: string) {
-  return findMarkerPairInRoot(root, `${REACTIVE_LIST_START}:${id}`, `${REACTIVE_LIST_END}:${id}`);
+export function findReactiveStructMarkers(root: ParentNode, id: string, index?: HydrationIndex) {
+  return pairInRoot(root, `${REACTIVE_STRUCT_START}:${id}`, `${REACTIVE_STRUCT_END}:${id}`, index);
 }
-export function findReactiveListMarkersBetweenMarkers(start: Comment, end: Comment, id: string) {
-  return findMarkerPairBetweenMarkers(start, end, `${REACTIVE_LIST_START}:${id}`, `${REACTIVE_LIST_END}:${id}`);
+export function findReactiveStructMarkersBetweenMarkers(start: Comment, end: Comment, id: string, index?: HydrationIndex) {
+  return pairBetween(start, end, `${REACTIVE_STRUCT_START}:${id}`, `${REACTIVE_STRUCT_END}:${id}`, index);
 }
-export function findReactiveAsyncMarkers(root: ParentNode, id: string) {
-  return findMarkerPairInRoot(root, `${REACTIVE_ASYNC_START}:${id}`, `${REACTIVE_ASYNC_END}:${id}`);
+export function findReactiveListMarkers(root: ParentNode, id: string, index?: HydrationIndex) {
+  return pairInRoot(root, `${REACTIVE_LIST_START}:${id}`, `${REACTIVE_LIST_END}:${id}`, index);
 }
-export function findReactiveAsyncMarkersBetweenMarkers(start: Comment, end: Comment, id: string) {
-  return findMarkerPairBetweenMarkers(start, end, `${REACTIVE_ASYNC_START}:${id}`, `${REACTIVE_ASYNC_END}:${id}`);
+export function findReactiveListMarkersBetweenMarkers(start: Comment, end: Comment, id: string, index?: HydrationIndex) {
+  return pairBetween(start, end, `${REACTIVE_LIST_START}:${id}`, `${REACTIVE_LIST_END}:${id}`, index);
+}
+export function findReactiveAsyncMarkers(root: ParentNode, id: string, index?: HydrationIndex) {
+  return pairInRoot(root, `${REACTIVE_ASYNC_START}:${id}`, `${REACTIVE_ASYNC_END}:${id}`, index);
+}
+export function findReactiveAsyncMarkersBetweenMarkers(start: Comment, end: Comment, id: string, index?: HydrationIndex) {
+  return pairBetween(start, end, `${REACTIVE_ASYNC_START}:${id}`, `${REACTIVE_ASYNC_END}:${id}`, index);
 }
 
 export function hydrateReactiveRangeWithMarkers(start: Comment | null, end: Comment | null, instruction: Extract<HydrationInstruction, { kind: "reactive-range" }>) {

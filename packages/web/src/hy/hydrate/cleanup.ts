@@ -6,10 +6,10 @@ import { collectSiblingNodesBetween, findMatchingMarkerEnd, isAdaptiveBoundaryCo
 import {CLIENT_BOUNDARY_END, CLIENT_BOUNDARY_START_PREFIX} from "@adaptive-js/shared";
 
 export function cleanupAdaptiveMarkersAfterSuccess(root: ParentNode): void {
-  cleanupAdaptiveMarkersInNode(root, { boundaryRoot: root });
+  cleanupAdaptiveMarkersInNode(root);
 }
 
-function cleanupAdaptiveMarkersInNode(root: ParentNode, opts?: { boundaryRoot?: ParentNode }) {
+function cleanupAdaptiveMarkersInNode(root: ParentNode) {
   let current = root.firstChild;
   while (current) {
     const next = current.nextSibling;
@@ -21,7 +21,7 @@ function cleanupAdaptiveMarkersInNode(root: ParentNode, opts?: { boundaryRoot?: 
     if (current.nodeType === Node.COMMENT_NODE && isSafeToRemoveAdaptiveComment(current)) {
       current.remove();
     } else if (current.nodeType === Node.ELEMENT_NODE || current.nodeType === Node.DOCUMENT_FRAGMENT_NODE) {
-      cleanupAdaptiveMarkersInNode(current as Element | DocumentFragment, opts);
+      cleanupAdaptiveMarkersInNode(current as Element | DocumentFragment);
     }
     current = next;
   }

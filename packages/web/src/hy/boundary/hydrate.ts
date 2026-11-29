@@ -15,6 +15,7 @@ import { boundaryHydrationNotices } from "./registry.js";
 import {flushEvents} from "../../reactive/index.js";
 import {traceHydrationMismatch} from "./hydration-trace.js";
 import {isHydrationDebugEnabled} from "../debug.js";
+import {warnMismatch} from "../hydrate/mismatch.js";
 
 function getBoundaryDebugName(Component: any) { return Component?.name || "anonymous"; }
 
@@ -30,8 +31,25 @@ function recordBoundaryHydrationNotice(debugName: string, report: string, snippe
   console.warn(`[Adaptive Hydration] mismatch in ${debugName}\n${report}\n${snippet}`);
 }
 
-function adoptExistingBoundary(config: { debugName: string; boundaryId?: string; instructions: HydrationInstruction[]; unsupportedFeatures: string[]; snapshot: () => Node[]; }) {
+// Exportado para o teste de regressão: é o ponto onde a boundary vira inerte e
+// onde o report (agora incondicional) acontece.
+export function adoptExistingBoundary(config: { debugName: string; boundaryId?: string; instructions: HydrationInstruction[]; unsupportedFeatures: string[]; snapshot: () => Node[]; }) {
   const nodes = config.snapshot();
+
+  // Incondicional: quando o manifest do server não bate com o que o client
+  // coletou, as instruções não são aplicadas e a ilha fica inerte. Antes isso só
+  // aparecia com o debug ligado, então em produção a ilha morria em silêncio.
+  // O dump verboso logo abaixo continua restrito ao debug.
+  if (config.unsupportedFeatures.length > 0) {
+    warnMismatch({
+      path: `hydrate.boundary.${config.boundaryId || config.debugName}`,
+      message: "Boundary left inert: client bindings did not match the server manifest",
+      expected: "0 unsupported features",
+      found: config.unsupportedFeatures.slice(0, 5).join(", "),
+      node: nodes[0],
+    });
+  }
+
   if (config.unsupportedFeatures.length > 0 && isHydrationDebugEnabled()) {
     const report = formatHydrationMismatchReport({ debugName: config.debugName, boundaryId: config.boundaryId, unsupportedFeatures: config.unsupportedFeatures } as any);
     const mismatch = captureMismatchSnippet({ nodes, unsupportedFeatures: config.unsupportedFeatures } as any);
@@ -68,7 +86,7 @@ export function hydrateExistingBoundary(root: HTMLElement, config: { debugName: 
     debugName: config.debugName, boundaryId: config.boundaryId,
     component: config.component, manifest: manifestRecord?.manifest ?? null,
     collected, unsupportedFeatures: bound.unsupportedFeatures,
-    variant: "root", // "markers" no BetweenMarkers
+    variant: "root",
   });
   const res = adoptExistingBoundary({ debugName: config.debugName, instructions, unsupportedFeatures: bound.unsupportedFeatures, snapshot: () => Array.from(root.childNodes) });
   queueMicrotask(() => { cleanupAdaptiveMarkersAfterSuccess(root); });
@@ -95,7 +113,7 @@ export function hydrateExistingBoundaryBetweenMarkers(start: Comment, end: Comme
     debugName: config.debugName, boundaryId: config.boundaryId,
     component: config.component, manifest: manifestRecord?.manifest ?? null,
     collected, unsupportedFeatures: bound.unsupportedFeatures,
-    variant: "root", // "markers" no BetweenMarkers
+    variant: "markers",
   });
 
   const res = adoptExistingBoundary({ debugName: config.debugName, instructions, unsupportedFeatures: bound.unsupportedFeatures, snapshot: () => collectSiblingNodesBetween(start, end) });

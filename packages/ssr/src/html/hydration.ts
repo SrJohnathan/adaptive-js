@@ -6,9 +6,9 @@
 import {
   HYDRATION_BOUNDARY_ID_ATTR,
   HYDRATION_MANIFEST_ATTR,
+  isSupportedDynamicHydrationPropName,
   type HydrationManifestInstruction
 } from "@adaptive-js/shared";
-import { isSupportedDynamicHydrationPropName } from "@adaptive-js/shared";
 import { escapeAttr, escapeScriptJson } from "./escape.js";
 import type { RenderContext } from "./types.js";
 
