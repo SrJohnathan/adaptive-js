@@ -57,7 +57,7 @@ export function SiteShell({
                 esc: t("escToClose"),
               }}
             />
-            <a href="https://github.com/SrJohnathan/adaptivejs" target="_blank" rel="external" className="hidden h-9 items-center gap-1.5 rounded-xl border border-outline bg-surface px-3 text-xs font-semibold text-on-surface shadow-elevation-1 transition duration-200 ease-standard hover:border-outline-strong hover:shadow-elevation-2 sm:flex">
+            <a href="https://github.com/SrJohnathan/adaptive-js" target="_blank" rel="external" className="hidden h-9 items-center gap-1.5 rounded-xl border border-outline bg-surface px-3 text-xs font-semibold text-on-surface shadow-elevation-1 transition duration-200 ease-standard hover:border-outline-strong hover:shadow-elevation-2 sm:flex">
               GitHub <Icon name="arrow-up-right" size={14} />
             </a>
             <MobileNav
