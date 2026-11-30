@@ -161,7 +161,10 @@ create-adaptive-app meu-app --no-ext`,
     files: {
       title: "Veja o que o scaffold gera",
       description: "A base já inclui uma página SSR, uma ilha hidratada, os marcadores de hidratação e a configuração do TypeScript.",
-      envText: "O projeto inclui uma página inicial e os arquivos de configuração para começar:",
+      structureText: "Os arquivos em src/pages definem as rotas: index.tsx corresponde à página inicial, e subpastas organizam caminhos adicionais. Use src/components para componentes reutilizáveis importados pelas páginas.",
+      dependencyText: "dependency.ts é a entrada de dependências globais do cliente: o conteúdo é incluído nas páginas e serve para efeitos globais, como configurar o tema ou inicializar uma biblioteca. Ele não precisa da diretiva client nem de export {}.",
+      envText: "O .env guarda configurações do ambiente local; não envie segredos ao cliente. O package.json reúne os comandos dev, build e typecheck, e o tsconfig.json configura o TypeScript e o JSX automático.",
+      shellText: "index.html é o documento-base. O servidor insere o HTML renderizado em app-html; adaptive-head recebe metadados e hydration-script é o ponto de entrada da hidratação. Mantenha esses marcadores para o fluxo de renderização funcionar.",
       counterText: "O contador demonstra o fluxo atual: renderização no servidor, fronteira “hydrate”, sinal local e atualização granular do DOM.",
     },
     tailwind: {
@@ -1002,7 +1005,10 @@ create-adaptive-app my-app --no-ext`,
     files: {
       title: "See what the scaffold generates",
       description: "The base already includes an SSR page, a hydrated island, hydration markers and TypeScript configuration.",
-      envText: "The project includes a starter page and the configuration files you need to get going:",
+      structureText: "Files in src/pages define routes: index.tsx maps to the home page, and subfolders organize additional paths. Use src/components for reusable components imported by pages.",
+      dependencyText: "dependency.ts is the global client dependency entry: its contents are included across pages and can run global effects, such as setting a theme or initializing a library. It does not need the client directive or export {}.",
+      envText: ".env holds local environment configuration; do not expose secrets to the client. package.json contains the dev, build and typecheck commands, while tsconfig.json configures TypeScript and automatic JSX.",
+      shellText: "index.html is the base document. The server inserts rendered HTML into app-html; adaptive-head receives metadata, and hydration-script is the hydration entry point. Keep these markers in place for rendering to work.",
       counterText: "The counter demonstrates the current flow: server rendering, a “hydrate” boundary, a local signal and fine-grained DOM updates.",
     },
     tailwind: {

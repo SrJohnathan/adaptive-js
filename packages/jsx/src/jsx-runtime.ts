@@ -94,6 +94,7 @@ export namespace JSX {
     onMouseEnter?: EventHandler<T, MouseEvent>;
     onMouseLeave?: EventHandler<T, MouseEvent>;
     onContextMenu?: EventHandler<T, MouseEvent>;
+    onAuxClick?: EventHandler<T, MouseEvent>;
     // pointer
     onPointerDown?: EventHandler<T, PointerEvent>;
     onPointerUp?: EventHandler<T, PointerEvent>;
@@ -111,8 +112,12 @@ export namespace JSX {
     // foco
     onFocus?: EventHandler<T, FocusEvent>;
     onBlur?: EventHandler<T, FocusEvent>;
+    onFocusIn?: EventHandler<T, FocusEvent>;
+    onFocusOut?: EventHandler<T, FocusEvent>;
     // formulário
     onInput?: EventHandler<T, InputEvent>;
+    onBeforeInput?: EventHandler<T, InputEvent>;
+    onSelect?: EventHandler<T, Event>;
     onChange?: EventHandler<T, Event>;
     onSubmit?: EventHandler<T, SubmitEvent>;
     onReset?: EventHandler<T, Event>;
@@ -143,6 +148,10 @@ export namespace JSX {
     onAnimationStart?: EventHandler<T, AnimationEvent>;
     onAnimationEnd?: EventHandler<T, AnimationEvent>;
     onTransitionEnd?: EventHandler<T, TransitionEvent>;
+    // popover / dialog
+    onToggle?: EventHandler<T, ToggleEvent>;
+    onClose?: EventHandler<T, Event>;
+    onCancel?: EventHandler<T, Event>;
   }
 
   // ---------------------------------------------------------------- atributos globais
@@ -156,7 +165,7 @@ export namespace JSX {
     /** alias de className */
     class?: MaybeSignal<string>;
     id?: MaybeSignal<string>;
-    hidden?: MaybeSignal<boolean>;
+    hidden?: MaybeSignal<boolean | "until-found">;
     tabIndex?: MaybeSignal<number>;
     title?: MaybeSignal<string>;
     style?: MaybeSignal<StyleObject | string>;
@@ -169,6 +178,11 @@ export namespace JSX {
     contentEditable?: MaybeSignal<boolean | "true" | "false" | "plaintext-only">;
     spellcheck?: MaybeSignal<boolean>;
     inert?: MaybeSignal<boolean>;
+    inputMode?: MaybeSignal<"none" | "text" | "decimal" | "numeric" | "tel" | "search" | "email" | "url">;
+    enterKeyHint?: MaybeSignal<"enter" | "done" | "go" | "next" | "previous" | "search" | "send">;
+    popover?: MaybeSignal<"auto" | "manual" | "">;
+    translate?: MaybeSignal<"yes" | "no">;
+    autoFocus?: MaybeSignal<boolean>;
 
     // data-* e aria-* continuam livres
     [attr: `data-${string}`]: any;
@@ -200,7 +214,6 @@ export namespace JSX {
     readOnly?: MaybeSignal<boolean>;
     required?: MaybeSignal<boolean>;
     multiple?: MaybeSignal<boolean>;
-    autoFocus?: MaybeSignal<boolean>;
     autoComplete?: MaybeSignal<string>;
     name?: MaybeSignal<string>;
     min?: MaybeSignal<string | number>;

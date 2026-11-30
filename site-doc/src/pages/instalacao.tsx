@@ -36,8 +36,11 @@ function InstallationPage() {
 
       <Section id="arquivos" number="02" title={c.files.title} description={c.files.description}>
         <CodeBlock language="bash" title="meu-app/" code={projectTree} />
+        <p>{c.files.structureText}</p>
+        <p>{c.files.dependencyText}</p>
         <p>{c.files.envText}</p>
         <CodeBlock language="html" title="meu-app/index.html" code={snippets.indexHtml} />
+        <p>{c.files.shellText}</p>
         <p>{c.files.counterText}</p>
         <CodeBlock title="meu-app/src/components/counter.tsx" code={snippets.counter} />
       </Section>
