@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node ../packages/ci/dist/index.js dev .",
-    "build": "node ../packages/ci/dist/index.js build . --preset vercel",
+    "dev": "adaptive dev .",
+    "build": "adaptive build . --preset vercel",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "vercel-publish": "node ../packages/ci/dist/index.js build . --preset vercel  && vercel deploy --prebuilt --prod",
-    "vercel-local": "node ../packages/ci/dist/index.js build . --preset vercel  && vercel dev"
+    "vercel-publish": "adaptive build . --preset vercel && vercel deploy --prebuilt --prod",
+    "vercel-local": "adaptive build . --preset vercel && vercel dev"
   },
   "dependencies": {
     "@adaptive-js/ci": "^0.0.4",

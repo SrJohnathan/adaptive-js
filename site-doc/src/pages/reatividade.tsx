@@ -20,6 +20,14 @@ function ReactivityPage() {
       <Section id="signal" number="01" title={c.signal.title} description={c.signal.description}>
         <CodeBlock title="estado.tsx" code={snippets.signalSnippet} />
         <p>{c.signal.text}</p>
+
+        <h3 className="mt-9 text-xl font-bold text-ink">{c.signal.inputTitle}</h3>
+        <p>{c.signal.inputText}</p>
+        <CodeBlock title="busca.tsx" code={snippets.inputSnippet} />
+
+        <h3 className="mt-9 text-xl font-bold text-ink">{c.signal.dynamicTitle}</h3>
+        <p>{c.signal.dynamicText}</p>
+        <CodeBlock title="tema.tsx" code={snippets.dynamicPropsSnippet} />
       </Section>
 
       <Section id="memo" number="02" title={c.memo.title} description={c.memo.description}>
@@ -35,6 +43,19 @@ function ReactivityPage() {
       <Section id="efeitos" number="04" title={c.effects.title} description={c.effects.description}>
         <CodeBlock title="efeitos.tsx" code={snippets.eventsSnippet} />
         <p>{c.effects.text}</p>
+
+        <h3 className="mt-9 text-xl font-bold text-ink">{c.effects.loopTitle}</h3>
+        <p>{c.effects.loopText}</p>
+        <div className="not-prose grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-3">
+            <h4 className="text-sm font-bold text-amber-300">{c.effects.loopBadTitle}</h4>
+            <CodeBlock title="viewport.tsx" code={snippets.effectLoopBadSnippet} />
+          </div>
+          <div className="grid gap-3">
+            <h4 className="text-sm font-bold text-lime">{c.effects.loopGoodTitle}</h4>
+            <CodeBlock title="viewport.tsx" code={snippets.effectLoopGoodSnippet} />
+          </div>
+        </div>
       </Section>
 
       <Section id="thunks" number="05" title={c.thunks.title} description={c.thunks.description}>
@@ -43,7 +64,36 @@ function ReactivityPage() {
         <p>{c.thunks.text}</p>
       </Section>
 
-      <Section id="thunk-transform" number="06" title={c.transform.title} description={c.transform.description}>
+      <Section id="rastreamento" number="06" title={c.tracking.title} description={c.tracking.description}>
+        {c.tracking.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        <Callout title={c.tracking.ruleTitle} tone="info">{c.tracking.rule}</Callout>
+        <div className="not-prose grid gap-6 xl:grid-cols-2">
+          <div className="grid gap-3">
+            <h3 className="text-sm font-bold text-amber-300">{c.tracking.inactiveTitle}</h3>
+            <CodeBlock title="chat.tsx" code={snippets.inactiveTrackingSnippet} />
+          </div>
+          <div className="grid gap-3">
+            <h3 className="text-sm font-bold text-lime">{c.tracking.activeTitle}</h3>
+            <CodeBlock title="chat.tsx" code={snippets.activeTrackingSnippet} />
+          </div>
+        </div>
+      </Section>
+
+      <Section id="props" number="07" title={c.props.title} description={c.props.description}>
+        <div className="not-prose grid gap-6 xl:grid-cols-2">
+          <div className="grid gap-3">
+            <h3 className="text-sm font-bold text-lime">{c.props.goodTitle}</h3>
+            <CodeBlock title="icon-button.tsx" code={snippets.componentPropSnippet} />
+          </div>
+          <div className="grid gap-3">
+            <h3 className="text-sm font-bold text-amber-300">{c.props.badTitle}</h3>
+            <CodeBlock title="icon-button.tsx" code={snippets.badComponentPropSnippet} />
+          </div>
+        </div>
+        <p>{c.props.text}</p>
+      </Section>
+
+      <Section id="thunk-transform" number="08" title={c.transform.title} description={c.transform.description}>
         <CodeBlock title="counter.tsx" code={snippets.thunkTransformSnippet} />
         <p>{c.transform.text}</p>
         <div className="not-prose grid gap-8 md:grid-cols-2">
@@ -63,7 +113,7 @@ function ReactivityPage() {
         <Callout title={c.transform.calloutTitle} tone="warning">{c.transform.calloutText}</Callout>
       </Section>
 
-      <Section id="handlers" number="07" title={c.handlers.title} description={c.handlers.description}>
+      <Section id="handlers" number="09" title={c.handlers.title} description={c.handlers.description}>
         <HandlerDemo labels={content.demos.handler} />
 
         <Callout title={c.handlers.calloutTitle} tone="info">

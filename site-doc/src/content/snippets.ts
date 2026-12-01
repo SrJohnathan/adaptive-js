@@ -303,6 +303,131 @@ export default function Page() {
     external: ["monaco-editor", /^monaco-editor\\//],
   },
 };`,
+  inputSnippet: `"hydrate";
+
+import { signal } from "@adaptive-js/web";
+
+export function SearchBox() {
+  const [query, setQuery] = signal("");
+
+  return (
+    <div>
+      <input
+        value={() => query()}
+        onInput={(event) => setQuery(event.currentTarget.value)}
+      />
+      <p>Searching for: {() => query()}</p>
+    </div>
+  );
+}`,
+  dynamicPropsSnippet: `const [isDark, setIsDark] = signal(false);
+const [ready, setReady] = signal(false);
+
+<button
+  aria-label={() => isDark() ? "Enable light theme" : "Enable dark theme"}
+  className={() => isDark() ? "theme dark" : "theme light"}
+  disabled={() => !ready()}
+  onClick={() => setIsDark((value) => !value)}
+>
+  {() => isDark() ? "Dark" : "Light"}
+</button>`,
+  inactiveTrackingSnippet: `export function ChatShell() {
+  const [selectedId, setSelectedId] = signal("");
+
+  return (
+    <ChatSidebar
+      chats={chats}
+      selectedId={selectedId()}
+      onSelect={setSelectedId}
+    />
+  );
+}
+
+function ChatSidebar(props: {
+  chats: ChatPreview[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <ListVirtual
+      items={props.chats}
+      item={(chat) => (
+        <SidebarRow
+          chat={chat}
+          selected={chat.id === props.selectedId}
+          onSelect={() => props.onSelect(chat.id)}
+        />
+      )}
+    />
+  );
+}`,
+  activeTrackingSnippet: `export function ChatShell() {
+  const [selectedId, setSelectedId] = signal("");
+
+  return (
+    <ChatSidebar
+      chats={chats}
+      selectedId={selectedId}
+      onSelect={setSelectedId}
+    />
+  );
+}
+
+function ChatSidebar(props: {
+  chats: ChatPreview[];
+  selectedId: () => string;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <ListVirtual
+      items={props.chats}
+      item={(chat) => (
+        <SidebarRow
+          chat={chat}
+          selected={chat.id === props.selectedId()}
+          onSelect={() => props.onSelect(chat.id)}
+        />
+      )}
+    />
+  );
+}`,
+  componentPropSnippet: `function IconButton(props: {
+  ariaLabel: () => string;
+  children?: any;
+}) {
+  return (
+    <button aria-label={props.ariaLabel}>
+      {props.children}
+    </button>
+  );
+}
+
+const [isDark, setIsDark] = signal(false);
+
+<IconButton ariaLabel={() => isDark() ? "Enable light mode" : "Enable dark mode"}>
+  {() => isDark() ? <SunIcon /> : <MoonIcon />}
+</IconButton>`,
+  badComponentPropSnippet: `function IconButton(props: { ariaLabel: () => string }) {
+  const label = props.ariaLabel();
+
+  return <button aria-label={label}>...</button>;
+}`,
+  effectLoopBadSnippet: `layoutEvents(() => {
+  const viewport = viewportRef.current;
+  if (!viewport) return;
+
+  const nextHeight = viewport.clientHeight;
+  if (state.viewportHeight[0]() !== nextHeight) {
+    state.viewportHeight[1](nextHeight);
+  }
+});`,
+  effectLoopGoodSnippet: `layoutEvents(() => {
+  const viewport = viewportRef.current;
+  if (!viewport) return;
+
+  state.viewportHeight[1](viewport.clientHeight);
+  state.scrollTop[1](viewport.scrollTop);
+});`,
 };
 
 const localizedSnippets: Record<DocsLocale, Partial<typeof snippets>> = {
@@ -365,6 +490,50 @@ export default function Resumo() {
 
   return <button onClick={carregar}>{() => texto()}</button>;
 }`,
+    inputSnippet: `"hydrate";
+
+import { signal } from "@adaptive-js/web";
+
+export function Busca() {
+  const [query, setQuery] = signal("");
+
+  return (
+    <div>
+      <input
+        value={() => query()}
+        onInput={(event) => setQuery(event.currentTarget.value)}
+      />
+      <p>Buscando por: {() => query()}</p>
+    </div>
+  );
+}`,
+    dynamicPropsSnippet: `const [isDark, setIsDark] = signal(false);
+const [ready, setReady] = signal(false);
+
+<button
+  aria-label={() => isDark() ? "Ativar tema claro" : "Ativar tema escuro"}
+  className={() => isDark() ? "theme dark" : "theme light"}
+  disabled={() => !ready()}
+  onClick={() => setIsDark((value) => !value)}
+>
+  {() => isDark() ? "Escuro" : "Claro"}
+</button>`,
+    componentPropSnippet: `function IconButton(props: {
+  ariaLabel: () => string;
+  children?: any;
+}) {
+  return (
+    <button aria-label={props.ariaLabel}>
+      {props.children}
+    </button>
+  );
+}
+
+const [isDark, setIsDark] = signal(false);
+
+<IconButton ariaLabel={() => isDark() ? "Ativar tema claro" : "Ativar tema escuro"}>
+  {() => isDark() ? <SunIcon /> : <MoonIcon />}
+</IconButton>`,
     eventsSnippet: `events(() => {
   document.title = \`Contador: \${count()}\`;
 });

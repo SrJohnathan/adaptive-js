@@ -41,15 +41,22 @@ const ptBR = {
     { title: "Instalação local", description: "Scaffold, workspace, dependências file e primeiro projeto", path: "/instalacao", section: "Primeiros passos" },
     { title: "create-adaptive-app", description: "Gere uma aplicação local com Tailwind 4 e contador hidratado", path: "/instalacao#projeto", section: "Primeiros passos" },
     { title: "Tailwind 4", description: "Configure o CSS global sem arquivos de configuração extras", path: "/instalacao#tailwind", section: "Primeiros passos" },
+    { title: "Build e deploy por preset", description: "node-server, vercel, netlify, cloudflare, bun, deno, lambda e azure", path: "/instalacao#presets", section: "Primeiros passos" },
     { title: "Diretiva server", description: "Mantenha banco de dados e segredos no servidor", path: "/fundamentos#server", section: "Conceitos" },
     { title: "Diretiva hydrate", description: "Renderize no servidor e adicione interatividade ao DOM", path: "/fundamentos#hydrate", section: "Conceitos" },
     { title: "Diretiva client", description: "Construa uma ilha inteira no navegador", path: "/fundamentos#client", section: "Conceitos" },
     { title: "Hidratação DOM-first", description: "Eventos, refs e bindings sobre o HTML existente", path: "/fundamentos#hidratacao", section: "Conceitos" },
+    { title: "Diretivas, camadas e ilhas", description: "Server, hydrate e client aninhados, cada ilha com seu boundary", path: "/fundamentos#camadas", section: "Conceitos" },
+    { title: "Por que três modos", description: "Server, hydrate e client explícitos na arquitetura", path: "/fundamentos#modelo", section: "Conceitos" },
+    { title: "Como os filhos se comportam", description: "Herança de boundary e filhos client ou server", path: "/fundamentos#combinacoes", section: "Conceitos" },
+    { title: "Regra prática das diretivas", description: "Quando usar server, hydrate e client", path: "/fundamentos#regra", section: "Conceitos" },
     { title: "signal", description: "Crie estado local com getter e setter", path: "/reatividade#signal", section: "Conceitos" },
     { title: "memo", description: "Derive valores e acompanhe sinais automaticamente", path: "/reatividade#memo", section: "Conceitos" },
     { title: "store", description: "Transforme um objeto em vários signals", path: "/reatividade#store", section: "Conceitos" },
     { title: "events e init", description: "Efeitos reativos e ciclo de vida", path: "/reatividade#efeitos", section: "Conceitos" },
     { title: "Thunks reativos", description: "Use () => valor em textos, listas e condicionais", path: "/reatividade#thunks", section: "Conceitos" },
+    { title: "Onde a reatividade ativa", description: "Passe o getter, não o valor, para manter o tracking", path: "/reatividade#rastreamento", section: "Conceitos" },
+    { title: "Props reativas", description: "Encaminhe thunks até o DOM final sem resolver cedo", path: "/reatividade#props", section: "Conceitos" },
     { title: "@adaptive-js/components", description: "RecyclerView, SkeletonLoader, Reveal e imagens", path: "/extensoes#components", section: "Extensões" },
     { title: "@adaptive-js/extension-auth", description: "Autenticação server-first, sessões e CSRF", path: "/extensoes#auth", section: "Extensões" },
     { title: "@adaptive-js/extension-security", description: "Headers, CSP, rate limiting e guards", path: "/extensoes#security", section: "Extensões" },
@@ -138,6 +145,7 @@ export default function Counter() {
       { id: "arquivos", title: "Arquivos gerados" },
       { id: "tailwind", title: "Estilos" },
       { id: "executar", title: "Executar o app" },
+      { id: "presets", title: "Build e deploy" },
     ],
     eyebrow: "Primeiros passos",
     title: "Comece com create-adaptive-app",
@@ -183,19 +191,70 @@ npm run dev`,
       next: "Próximo: fundamentos",
       action: "Criar uma Server Action",
     },
+    presets: {
+      title: "Build e deploy por preset",
+      description: "O preset escolhe o runtime, a pasta de saída e o formato de empacotamento. A aplicação não muda: só a saída.",
+      text: "Sem --preset e sem variável da plataforma, o comando apenas gera o build da aplicação. Para produzir uma saída pronta para deploy, informe o preset ou defina ADAPTIVE_PRESET.",
+      commands: `# Node.js
+adaptive build . --preset node-server
+
+# Vercel (Build Output API)
+adaptive build . --preset vercel
+vercel deploy --prebuilt
+
+# Netlify Functions
+adaptive build . --preset netlify
+
+# Cloudflare Pages
+adaptive build . --preset cloudflare-pages`,
+      tableTitle: "Presets disponíveis",
+      tableHead: ["preset", "runtime", "saída"],
+      table: [
+        { preset: "node-server", runtime: "Node.js", output: ".adaptivejs/output/node-server" },
+        { preset: "node-cluster", runtime: "Node.js (cluster)", output: ".adaptivejs/output/node-cluster" },
+        { preset: "bun", runtime: "Bun", output: ".adaptivejs/output/bun" },
+        { preset: "deno-server", runtime: "Deno", output: ".adaptivejs/output/deno-server" },
+        { preset: "vercel", runtime: "Vercel Serverless", output: ".vercel/output" },
+        { preset: "vercel-edge", runtime: "Vercel Edge", output: ".vercel/output" },
+        { preset: "netlify", runtime: "Netlify Functions", output: ".adaptivejs/output/netlify" },
+        { preset: "netlify-edge", runtime: "Netlify Edge (Deno)", output: ".adaptivejs/output/netlify-edge" },
+        { preset: "cloudflare-pages", runtime: "Cloudflare Pages", output: ".adaptivejs/output/cloudflare-pages" },
+        { preset: "cloudflare-module", runtime: "Cloudflare Workers", output: ".adaptivejs/output/cloudflare-module" },
+        { preset: "aws-lambda", runtime: "AWS Lambda", output: ".adaptivejs/output/aws-lambda" },
+        { preset: "azure-functions", runtime: "Azure Functions", output: ".adaptivejs/output/azure-functions" },
+      ],
+      detectTitle: "Detecção automática",
+      detectText: "ADAPTIVE_PRESET, VERCEL, NETLIFY, CF_PAGES e AWS_LAMBDA_FUNCTION_NAME ativam o preset correspondente quando --preset não é passado.",
+      notes: [
+        "Vercel: a saída precisa ficar em .vercel/output; publique com vercel deploy --prebuilt.",
+        "Netlify: publique .adaptivejs/output/netlify e mantenha as functions em .netlify/functions-internal.",
+        "Cloudflare Pages: envie .adaptivejs/output/cloudflare-pages com wrangler pages deploy.",
+      ],
+    },
   },
   fundamentals: {
     toc: [
-      { id: "diretivas", title: "As três diretivas" },
+      { id: "modelo", title: "Por que três modos" },
+      { id: "camadas", title: "Diretivas, camadas e ilhas" },
       { id: "server", title: "server" },
       { id: "hydrate", title: "hydrate" },
       { id: "client", title: "client" },
       { id: "hidratacao", title: "Hidratação DOM-first" },
       { id: "fronteiras", title: "Fronteiras" },
+      { id: "combinacoes", title: "Como os filhos se comportam" },
+      { id: "regra", title: "Regra prática" },
     ],
     eyebrow: "Conceitos",
     title: "Fundamentos",
     description: "AdaptiveJS não assume um único modelo para a aplicação inteira. Três diretivas tornam explícito onde cada módulo executa e como ele chega ao navegador.",
+    model: {
+      title: "Por que três modos",
+      description: "A fronteira entre servidor, hidratação e cliente é explícita desde o primeiro arquivo. O objetivo não é esconder onde cada coisa roda, mas tornar essa escolha parte da arquitetura.",
+      paragraphs: [
+        "Em muitos frameworks a fronteira fica implícita: começar é fácil, mas ao crescer fica difícil saber o que roda no servidor, o que reaproveita HTML e o que depende de browser puro. AdaptiveJS troca essa ambiguidade por três diretivas legíveis.",
+        "Na prática, quase toda a UI cai em dois caminhos: SSR puro e hydrate. O modo client existe para casos realmente cliente-first, e o modo server foi pensado principalmente para código de servidor, actions e arquivos .ts.",
+      ],
+    },
     directives: {
       title: "As três diretivas",
       description: "Coloque a diretiva como primeira instrução do módulo. O CI a reconhece durante a transformação de server e cliente.",
@@ -228,6 +287,34 @@ export default function Editor() {
       calloutTitle: "O que não acontece",
       calloutText: "Não há uma segunda renderização global que joga fora o HTML e reconstrói tudo. A subárvore interativa é assumida sobre os nós existentes.",
     },
+    layers: {
+      title: "Diretivas, camadas e ilhas",
+      description: "As três diretivas criam camadas explícitas. O servidor entrega HTML real, o hydrate reaproveita o DOM e o client monta no navegador — cada ilha com seu próprio boundary.",
+      intro: "Pense na árvore como caixas aninhadas: o servidor entrega a caixa externa já pronta; dentro dela, uma ilha hydrate reaproveita o DOM; e uma ilha client, quando existe, é montada do zero no navegador.",
+      diagramLabel: "Diagrama de camadas: server contém hydrate, que contém client",
+      diagramTitle: "Como elas se aninham",
+      layers: [
+        { title: "server", subtitle: "Node · HTML + manifesto", text: "Renderiza a página, resolve dados e entrega HTML real. Nada aqui é reexecutado no browser." },
+        { title: "hydrate", subtitle: "ilha DOM-first", text: "Reaproveita o HTML do servidor e conecta eventos, refs, props e thunks aos nós existentes." },
+        { title: "client", subtitle: "montagem no browser", text: "Nasce no cliente. O servidor emite apenas o marcador ou container; a árvore é criada no browser." },
+      ],
+      flowTitle: "O fluxo, passo a passo",
+      steps: [
+        { title: "Servidor renderiza", text: "A página resolve dados e produz HTML real, com marcadores e o manifesto das ilhas interativas." },
+        { title: "Browser pinta o HTML", text: "O conteúdo já é visível antes de qualquer JavaScript. Não há tela vazia esperando o bundle." },
+        { title: "Hidratação por ilha", text: "O runtime percorre cada boundary e conecta eventos, refs, props e thunks aos nós que já existem." },
+        { title: "Updates granulares", text: "Depois de hidratada, cada signal atualiza apenas o trecho que leu o getter. O resto da página não rerenderiza." },
+      ],
+      islandsTitle: "O que “por ilhas” significa",
+      islandsText: "Uma ilha é um boundary independente. A página pode ter uma ilha grande, várias ilhas pequenas ou nenhuma — o conteúdo estático continua servido pelo servidor.",
+      islands: [
+        { title: "Um boundary por ilha", text: "Cada “hydrate” inicia um limite próprio. Filhos sem diretiva participam do mesmo limite." },
+        { title: "Ilhas não conversam pelo DOM", text: "Para coordenar ilhas, use createHandler/useHandler ou estado compartilhado, não eventos manuais." },
+        { title: "“client” rompe o limite", text: "Um filho “client” deixa de ser continuação do hydrate e passa a montar sua própria subárvore." },
+      ],
+      calloutTitle: "O navegador não reconstrói a página",
+      calloutText: "Hidratação por ilhas não é uma segunda renderização global. O HTML do servidor é preservado; só as regiões interativas são assumidas e religadas.",
+    },
     boundaries: {
       title: "Componha fronteiras sem aninhar hydrate",
       description: "Uma ilha hydrate é a raiz de um limite. Componentes sem diretiva dentro dela participam do mesmo limite.",
@@ -249,6 +336,16 @@ export default function Page() {
         "Prefira uma única fronteira raiz ou várias fronteiras em folhas.",
       ],
     },
+    combinations: {
+      title: "Como os filhos se comportam",
+      description: "O modo do pai influencia a árvore, mas um filho pode declarar outro modo e mudar o comportamento.",
+      items: [
+        { title: "Filho sem diretiva", text: "Participa do mesmo boundary hidratado do pai. Não é preciso repetir “hydrate” em cada arquivo." },
+        { title: "Filho “client”", text: "Rompe o boundary do pai e passa a ser uma parte cliente-first própria, montada separadamente." },
+        { title: "Filho “server”", text: "Continua como bloco estático dentro da árvore. Não ganha comportamento cliente depois." },
+      ],
+      text: "Prefira uma boundary raiz grande ou várias boundaries em folhas. O que se evita é aninhar “hydrate” dentro de “hydrate”.",
+    },
     mixed: {
       title: "Estático e interativo na mesma página",
       description: "A página pode continuar sendo um componente de servidor e declarar ilhas apenas onde necessário.",
@@ -268,6 +365,17 @@ export default function Page() {
   );
 }`,
     },
+    rule: {
+      title: "Regra prática",
+      description: "Reduza a ambiguidade o mais cedo possível: a diretiva deve responder “onde este código roda?” sem precisar adivinhar.",
+      items: [
+        "server → actions, loaders, banco, segredos e integrações.",
+        "hydrate → UI SSR que precisa continuar viva no browser. É o padrão para interface.",
+        "client → canvas, editores ricos, gráficos e widgets acoplados a APIs do navegador.",
+      ],
+      calloutTitle: "Na dúvida",
+      text: "Quando hydrate resolve bem, ele continua sendo a escolha mais equilibrada. client é exceção para problemas específicos, não o padrão.",
+    },
   },
   reactivity: {
     toc: [
@@ -276,6 +384,8 @@ export default function Page() {
       { id: "store", title: "store" },
       { id: "efeitos", title: "Efeitos e ciclo de vida" },
       { id: "thunks", title: "Thunks reativos" },
+      { id: "rastreamento", title: "Onde a reatividade ativa" },
+      { id: "props", title: "Props reativas" },
       { id: "thunk-transform", title: "@thunk opt-in" },
       { id: "handlers", title: "Callbacks entre componentes" },
     ],
@@ -286,6 +396,10 @@ export default function Page() {
       title: "signal: estado local",
       description: "signal retorna uma tupla [getter, setter]. O getter lê o valor e registra dependência; o setter aceita um valor ou uma função de atualização.",
       text: "Use rootSignal para estado de módulo que não pertence a uma instância de componente. createSignal é um alias disponível no runtime.",
+      inputTitle: "Texto e input",
+      inputText: "O input escreve no signal e o texto lê pelo thunk. O SSR entrega o valor inicial e a hidratação mantém o mesmo binding depois.",
+      dynamicTitle: "Props dinâmicas",
+      dynamicText: "aria-*, data-*, className, style e disabled aceitam thunks. O atributo só é reescrito quando o signal lido dentro dele muda.",
     },
     memo: {
       title: "memo: valores derivados",
@@ -300,6 +414,10 @@ export default function Page() {
       title: "Efeitos e ciclo de vida",
       description: "events cria um efeito reativo; layoutEvents executa na fase de layout; init registra o ciclo de aparecimento e remoção do componente.",
       text: "events não executa no SSR. Use batch para agrupar várias escritas e disparar os efeitos uma única vez.",
+      loopTitle: "Evite autoinscrição em loop",
+      loopText: "Ler o getter dentro do próprio efeito só para comparar antes do set inscreve o efeito no signal que ele mesmo atualiza. Envie o valor direto: o setter já faz dedupe com Object.is.",
+      loopBadTitle: "Pode reagendar em cascata",
+      loopGoodTitle: "Sem leitura própria",
     },
     thunks: {
       title: "Thunks são os limites reativos",
@@ -307,6 +425,26 @@ export default function Page() {
       calloutTitle: "Regra prática",
       calloutText: "{count()} é estático. {() => count()} é reativo. O mesmo vale para textos, listas, condicionais e atributos dinâmicos.",
       text: "Essa é a forma explícita e recomendada para expressões complexas. O transformador @thunk e os callbacks entre componentes são conceitos documentados abaixo. O componente Reveal pertence à lib @adaptive-js/components e está em Extensões.",
+    },
+    tracking: {
+      title: "Onde a reatividade ativa",
+      description: "Um signal não torna a árvore inteira reativa. A leitura precisa acontecer dentro de um ponto vivo: um thunk, uma closure avaliada pelo runtime ou uma região ainda sendo rastreada.",
+      paragraphs: [
+        "Quando você passa selectedId() cedo demais, o filho recebe só o valor daquele instante. A primeira renderização até acerta, mas a ligação viva com o signal se perde: o runtime não tem mais um getter para rastrear.",
+        "Foi o que aconteceu no caso do chat: o clique mudava o estado, mas a lista virtualizada não reconstruía o item selecionado porque a comparação usava um valor já resolvido.",
+        "Ao passar selectedId em vez de selectedId(), o filho continua com a função viva. Quando ele chama props.selectedId() dentro da parte reativa da lista, o runtime registra a leitura e sabe exatamente qual região reexecutar.",
+      ],
+      ruleTitle: "Regra",
+      rule: "Passe o getter, não o valor. Resolva a leitura o mais perto possível do DOM que precisa mudar.",
+      inactiveTitle: "Reatividade não ativa",
+      activeTitle: "Reatividade ativa",
+    },
+    props: {
+      title: "Props reativas em componentes",
+      description: "Uma prop pode continuar reativa desde que a função chegue viva ao elemento final. O componente pode encaminhá-la; o que ele não deve fazer é executá-la cedo demais.",
+      goodTitle: "Encaminhe a função",
+      badTitle: "Execute cedo e perca o binding",
+      text: "Se o componente chama prop() antes do DOM final, a prop vira um valor estático. O SSR até gera o valor inicial, mas o hydrate perde a chance de religar o getter.",
     },
     transform: {
       title: "@thunk: transformador JSX opt-in",
@@ -885,15 +1023,22 @@ const en: DocsContent = {
     { title: "Local installation", description: "Scaffold, workspace, file dependencies and your first project", path: "/instalacao", section: "Getting started" },
     { title: "create-adaptive-app", description: "Generate a local app with Tailwind 4 and a hydrated counter", path: "/instalacao#projeto", section: "Getting started" },
     { title: "Tailwind 4", description: "Configure global CSS without extra configuration files", path: "/instalacao#tailwind", section: "Getting started" },
+    { title: "Build and deploy by preset", description: "node-server, vercel, netlify, cloudflare, bun, deno, lambda and azure", path: "/instalacao#presets", section: "Getting started" },
     { title: "server directive", description: "Keep databases and secrets on the server", path: "/fundamentos#server", section: "Concepts" },
     { title: "hydrate directive", description: "Render on the server and add interactivity to the DOM", path: "/fundamentos#hydrate", section: "Concepts" },
     { title: "client directive", description: "Build an entire island in the browser", path: "/fundamentos#client", section: "Concepts" },
     { title: "DOM-first hydration", description: "Events, refs and bindings over existing HTML", path: "/fundamentos#hidratacao", section: "Concepts" },
+    { title: "Directives, layers and islands", description: "Server, hydrate and client nested, each island with its own boundary", path: "/fundamentos#camadas", section: "Concepts" },
+    { title: "Why three modes", description: "Server, hydrate and client explicit in the architecture", path: "/fundamentos#modelo", section: "Concepts" },
+    { title: "How children behave", description: "Boundary inheritance and client or server children", path: "/fundamentos#combinacoes", section: "Concepts" },
+    { title: "Practical directive rule", description: "When to use server, hydrate and client", path: "/fundamentos#regra", section: "Concepts" },
     { title: "signal", description: "Create local state with a getter and setter", path: "/reatividade#signal", section: "Concepts" },
     { title: "memo", description: "Derive values and track signals automatically", path: "/reatividade#memo", section: "Concepts" },
     { title: "store", description: "Turn an object into multiple signals", path: "/reatividade#store", section: "Concepts" },
     { title: "events and init", description: "Reactive effects and lifecycle", path: "/reatividade#efeitos", section: "Concepts" },
     { title: "Reactive thunks", description: "Use () => value in text, lists and conditionals", path: "/reatividade#thunks", section: "Concepts" },
+    { title: "Where reactivity activates", description: "Pass the getter, not the value, to keep tracking", path: "/reatividade#rastreamento", section: "Concepts" },
+    { title: "Reactive props", description: "Forward thunks to the final DOM without resolving early", path: "/reatividade#props", section: "Concepts" },
     { title: "@adaptive-js/components", description: "RecyclerView, SkeletonLoader, Reveal and images", path: "/extensoes#components", section: "Extensions" },
     { title: "@adaptive-js/extension-auth", description: "Server-first authentication, sessions and CSRF", path: "/extensoes#auth", section: "Extensions" },
     { title: "@adaptive-js/extension-security", description: "Headers, CSP, rate limiting and guards", path: "/extensoes#security", section: "Extensions" },
@@ -982,6 +1127,7 @@ export default function Counter() {
       { id: "arquivos", title: "Generated files" },
       { id: "tailwind", title: "Styles" },
       { id: "executar", title: "Run your app" },
+      { id: "presets", title: "Build and deploy" },
     ],
     eyebrow: "Getting started",
     title: "Start with create-adaptive-app",
@@ -1027,19 +1173,70 @@ npm run dev`,
       next: "Next: fundamentals",
       action: "Create a Server Action",
     },
+    presets: {
+      title: "Build and deploy by preset",
+      description: "The preset chooses the runtime, the output folder and the packaging format. The application does not change: only the output does.",
+      text: "Without --preset and without a platform variable, the command only builds the application. To produce a deploy-ready output, pass the preset or set ADAPTIVE_PRESET.",
+      commands: `# Node.js
+adaptive build . --preset node-server
+
+# Vercel (Build Output API)
+adaptive build . --preset vercel
+vercel deploy --prebuilt
+
+# Netlify Functions
+adaptive build . --preset netlify
+
+# Cloudflare Pages
+adaptive build . --preset cloudflare-pages`,
+      tableTitle: "Available presets",
+      tableHead: ["preset", "runtime", "output"],
+      table: [
+        { preset: "node-server", runtime: "Node.js", output: ".adaptivejs/output/node-server" },
+        { preset: "node-cluster", runtime: "Node.js (cluster)", output: ".adaptivejs/output/node-cluster" },
+        { preset: "bun", runtime: "Bun", output: ".adaptivejs/output/bun" },
+        { preset: "deno-server", runtime: "Deno", output: ".adaptivejs/output/deno-server" },
+        { preset: "vercel", runtime: "Vercel Serverless", output: ".vercel/output" },
+        { preset: "vercel-edge", runtime: "Vercel Edge", output: ".vercel/output" },
+        { preset: "netlify", runtime: "Netlify Functions", output: ".adaptivejs/output/netlify" },
+        { preset: "netlify-edge", runtime: "Netlify Edge (Deno)", output: ".adaptivejs/output/netlify-edge" },
+        { preset: "cloudflare-pages", runtime: "Cloudflare Pages", output: ".adaptivejs/output/cloudflare-pages" },
+        { preset: "cloudflare-module", runtime: "Cloudflare Workers", output: ".adaptivejs/output/cloudflare-module" },
+        { preset: "aws-lambda", runtime: "AWS Lambda", output: ".adaptivejs/output/aws-lambda" },
+        { preset: "azure-functions", runtime: "Azure Functions", output: ".adaptivejs/output/azure-functions" },
+      ],
+      detectTitle: "Automatic detection",
+      detectText: "ADAPTIVE_PRESET, VERCEL, NETLIFY, CF_PAGES and AWS_LAMBDA_FUNCTION_NAME enable the matching preset when --preset is not passed.",
+      notes: [
+        "Vercel: the output must live in .vercel/output; publish with vercel deploy --prebuilt.",
+        "Netlify: publish .adaptivejs/output/netlify and keep functions in .netlify/functions-internal.",
+        "Cloudflare Pages: upload .adaptivejs/output/cloudflare-pages with wrangler pages deploy.",
+      ],
+    },
   },
   fundamentals: {
     toc: [
-      { id: "diretivas", title: "The three directives" },
+      { id: "modelo", title: "Why three modes" },
+      { id: "camadas", title: "Directives, layers and islands" },
       { id: "server", title: "server" },
       { id: "hydrate", title: "hydrate" },
       { id: "client", title: "client" },
       { id: "hidratacao", title: "DOM-first hydration" },
       { id: "fronteiras", title: "Boundaries" },
+      { id: "combinacoes", title: "How children behave" },
+      { id: "regra", title: "Practical rule" },
     ],
     eyebrow: "Concepts",
     title: "Fundamentals",
     description: "AdaptiveJS does not assume one model for the entire application. Three directives make it explicit where each module runs and how it reaches the browser.",
+    model: {
+      title: "Why three modes",
+      description: "The boundary between server, hydration and client is explicit from the first file. The goal is not to hide where each thing runs, but to make that choice part of the architecture.",
+      paragraphs: [
+        "In many frameworks the boundary stays implicit: starting is easy, but as the project grows it becomes hard to tell what runs on the server, what reuses HTML and what depends on the browser. AdaptiveJS trades that ambiguity for three readable directives.",
+        "In practice, almost all UI falls into two paths: pure SSR and hydrate. The client mode exists for truly client-first cases, and the server mode was designed mainly for server code, actions and .ts files.",
+      ],
+    },
     directives: {
       title: "The three directives",
       description: "Place the directive as the first statement in the module. The CI recognizes it while transforming server and client code.",
@@ -1072,6 +1269,34 @@ export default function Editor() {
       calloutTitle: "What does not happen",
       calloutText: "There is no second global render that throws away the HTML and rebuilds everything. The interactive subtree takes over the existing nodes.",
     },
+    layers: {
+      title: "Directives, layers and islands",
+      description: "The three directives create explicit layers. The server delivers real HTML, hydrate reuses the DOM and client mounts in the browser — each island with its own boundary.",
+      intro: "Think of the tree as nested boxes: the server delivers the outer box ready; inside it, a hydrate island reuses the DOM; and a client island, when present, is mounted from scratch in the browser.",
+      diagramLabel: "Layer diagram: server contains hydrate, which contains client",
+      diagramTitle: "How they nest",
+      layers: [
+        { title: "server", subtitle: "Node · HTML + manifest", text: "Renders the page, resolves data and delivers real HTML. Nothing here reruns in the browser." },
+        { title: "hydrate", subtitle: "DOM-first island", text: "Reuses the server HTML and connects events, refs, props and thunks to existing nodes." },
+        { title: "client", subtitle: "browser mount", text: "Born in the client. The server emits only the marker or container; the tree is created in the browser." },
+      ],
+      flowTitle: "The flow, step by step",
+      steps: [
+        { title: "Server renders", text: "The page resolves data and produces real HTML, with markers and the manifest of interactive islands." },
+        { title: "Browser paints the HTML", text: "Content is visible before any JavaScript. There is no empty screen waiting for the bundle." },
+        { title: "Hydration per island", text: "The runtime walks each boundary and connects events, refs, props and thunks to nodes that already exist." },
+        { title: "Granular updates", text: "Once hydrated, each signal updates only the fragment that read the getter. The rest of the page does not rerender." },
+      ],
+      islandsTitle: "What “by islands” means",
+      islandsText: "An island is an independent boundary. A page can have one large island, several small islands or none — static content keeps being served by the server.",
+      islands: [
+        { title: "One boundary per island", text: "Each “hydrate” starts its own limit. Children without a directive join the same limit." },
+        { title: "Islands do not talk through the DOM", text: "To coordinate islands, use createHandler/useHandler or shared state, not manual events." },
+        { title: "“client” breaks the limit", text: "A “client” child stops being a continuation of hydrate and mounts its own subtree." },
+      ],
+      calloutTitle: "The browser does not rebuild the page",
+      calloutText: "Hydration by islands is not a second global render. The server HTML is preserved; only interactive regions are assumed and reconnected.",
+    },
     boundaries: {
       title: "Compose boundaries without nesting hydrate",
       description: "A hydrate island is the root of a boundary. Components without a directive inside it participate in the same boundary.",
@@ -1093,6 +1318,16 @@ export default function Page() {
         "Prefer one root boundary or several leaf boundaries.",
       ],
     },
+    combinations: {
+      title: "How children behave",
+      description: "The parent mode influences the tree, but a child can declare another mode and change the behavior.",
+      items: [
+        { title: "Child without a directive", text: "Joins the parent's hydrated boundary. You do not need to repeat “hydrate” in every file." },
+        { title: "“client” child", text: "Breaks the parent boundary and becomes its own client-first part, mounted separately." },
+        { title: "“server” child", text: "Remains a static block inside the tree. It does not gain client behavior later." },
+      ],
+      text: "Prefer one large root boundary or several leaf boundaries. What you avoid is nesting “hydrate” inside “hydrate”.",
+    },
     mixed: {
       title: "Static and interactive on the same page",
       description: "The page can remain a server component and declare islands only where needed.",
@@ -1112,6 +1347,17 @@ export default function Page() {
   );
 }`,
     },
+    rule: {
+      title: "Practical rule",
+      description: "Remove ambiguity as early as possible: the directive should answer “where does this code run?” without guessing.",
+      items: [
+        "server → actions, loaders, databases, secrets and integrations.",
+        "hydrate → SSR UI that must stay alive in the browser. It is the default for interfaces.",
+        "client → canvas, rich editors, charts and widgets tied to browser APIs.",
+      ],
+      calloutTitle: "When in doubt",
+      text: "When hydrate solves the problem well, it remains the most balanced choice. client is the exception for specific problems, not the default.",
+    },
   },
   reactivity: {
     toc: [
@@ -1120,6 +1366,8 @@ export default function Page() {
       { id: "store", title: "store" },
       { id: "efeitos", title: "Effects and lifecycle" },
       { id: "thunks", title: "Reactive thunks" },
+      { id: "rastreamento", title: "Where reactivity activates" },
+      { id: "props", title: "Reactive props" },
       { id: "thunk-transform", title: "@thunk opt-in" },
       { id: "handlers", title: "Callbacks between components" },
     ],
@@ -1130,6 +1378,10 @@ export default function Page() {
       title: "signal: local state",
       description: "signal returns a [getter, setter] tuple. The getter reads the value and registers a dependency; the setter accepts a value or an updater function.",
       text: "Use rootSignal for module state that does not belong to a component instance. createSignal is an alias available in the runtime.",
+      inputTitle: "Text and input",
+      inputText: "The input writes to the signal and the text reads through the thunk. SSR delivers the initial value and hydration keeps the same binding afterwards.",
+      dynamicTitle: "Dynamic props",
+      dynamicText: "aria-*, data-*, className, style and disabled accept thunks. The attribute is only rewritten when the signal read inside it changes.",
     },
     memo: {
       title: "memo: derived values",
@@ -1144,6 +1396,10 @@ export default function Page() {
       title: "Effects and lifecycle",
       description: "events creates a reactive effect; layoutEvents runs in the layout phase; init registers the component's appearance and removal lifecycle.",
       text: "events does not run during SSR. Use batch to group writes and flush effects once.",
+      loopTitle: "Avoid self-subscription loops",
+      loopText: "Reading the getter inside the effect just to compare before setting subscribes the effect to the signal it writes. Send the value directly: the setter already dedupes with Object.is.",
+      loopBadTitle: "Can reschedule in a cascade",
+      loopGoodTitle: "No self-read",
     },
     thunks: {
       title: "Thunks are reactive boundaries",
@@ -1151,6 +1407,26 @@ export default function Page() {
       calloutTitle: "Practical rule",
       calloutText: "{count()} is static. {() => count()} is reactive. The same applies to text, lists, conditionals and dynamic attributes.",
       text: "This is the explicit, recommended form for complex expressions. The @thunk transform and callbacks between components are concepts documented below. Reveal belongs to @adaptive-js/components and is covered in Extensions.",
+    },
+    tracking: {
+      title: "Where reactivity activates",
+      description: "A signal does not make the whole tree reactive. The read must happen inside a live point: a thunk, a closure evaluated by the runtime or a region still being tracked.",
+      paragraphs: [
+        "When you pass selectedId() too early, the child receives only the value from that instant. The first render may be correct, but the live link to the signal is lost: the runtime no longer has a getter to track.",
+        "That is what happened in the chat case: the click changed the state, but the virtualized list did not rebuild the selected item because the comparison used an already-resolved value.",
+        "By passing selectedId instead of selectedId(), the child keeps the live function. When it calls props.selectedId() inside the reactive part of the list, the runtime records the read and knows exactly which region to rerun.",
+      ],
+      ruleTitle: "Rule",
+      rule: "Pass the getter, not the value. Resolve the read as close as possible to the DOM that must change.",
+      inactiveTitle: "Reactivity does not activate",
+      activeTitle: "Reactivity activates",
+    },
+    props: {
+      title: "Reactive props in components",
+      description: "A prop can stay reactive as long as the function reaches the final element alive. The component may forward it; what it must not do is execute it too early.",
+      goodTitle: "Forward the function",
+      badTitle: "Execute early and lose the binding",
+      text: "If the component calls prop() before the final DOM, the prop becomes a static value. SSR still renders the initial value, but hydration loses the chance to reconnect the getter.",
     },
     transform: {
       title: "@thunk: opt-in JSX transform",

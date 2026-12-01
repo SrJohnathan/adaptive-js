@@ -48,6 +48,26 @@ function titledItems(items: { title: string; text: string }[]) {
   return items.map((item) => joinBlocks(`### ${item.title}`, item.text)).join("\n\n");
 }
 
+function nestedLayers(layers: { title: string; subtitle: string; text: string }[]) {
+  const lines: string[] = [];
+
+  layers.forEach((layer, depth) => {
+    const quote = "> ".repeat(depth + 1);
+    if (depth > 0) lines.push("> ".repeat(depth).trimEnd());
+    lines.push(`${quote}**${layer.title}** · ${layer.subtitle}`);
+    lines.push(quote.trimEnd());
+    lines.push(`${quote}${layer.text}`);
+  });
+
+  return lines.join("\n");
+}
+
+function layerTree(layers: { title: string; subtitle: string }[]) {
+  return layers
+    .map((layer, depth) => `${"    ".repeat(depth)}${depth === 0 ? "" : "└── "}${layer.title} (${layer.subtitle})`)
+    .join("\n");
+}
+
 function callout(title: string, ...texts: string[]) {
   return texts.map((text) => `> **${title}**\n>\n> ${text.replace(/\n/g, "\n> ")}`).join("\n>\n");
 }
@@ -110,6 +130,15 @@ function buildMarkdown(
           c.run.text,
           `[${c.run.next}](/fundamentos) · [${c.run.action}](/server-actions)`,
         ),
+        section(
+          c.presets.title,
+          c.presets.description,
+          code(c.presets.commands, "bash"),
+          c.presets.text,
+          joinBlocks(`### ${c.presets.tableTitle}`, table(c.presets.tableHead, c.presets.table.map((row) => [row.preset, row.runtime, row.output]))),
+          joinBlocks(`### ${c.presets.detectTitle}`, c.presets.detectText),
+          bullets(c.presets.notes),
+        ),
       );
     }
 
@@ -119,23 +148,42 @@ function buildMarkdown(
       return document(
         c.title,
         c.description,
+        section(c.model.title, c.model.description, c.model.paragraphs.join("\n\n")),
         section(
-          c.directives.title,
-          c.directives.description,
-          ...Object.values(modes).map((mode) => joinBlocks(
-            `### ${mode.label}`,
-            `**${mode.eyebrow}**`,
-            mode.description,
-            code(mode.code, "ts"),
-            `*${mode.timing}*`,
-          )),
+          c.layers.title,
+          c.layers.description,
+          joinBlocks(
+            `### ${c.directives.title}`,
+            c.directives.description,
+            ...Object.values(modes).map((mode) => joinBlocks(
+              `#### ${mode.label}`,
+              `**${mode.eyebrow}**`,
+              mode.description,
+              code(mode.code, "ts"),
+              `*${mode.timing}*`,
+            )),
+          ),
+          joinBlocks(
+            `### ${c.layers.diagramTitle}`,
+            nestedLayers(c.layers.layers),
+            code(layerTree(c.layers.layers), "text"),
+            c.layers.intro,
+          ),
+          joinBlocks(
+            `### ${c.layers.flowTitle}`,
+            c.layers.steps.map((step, index) => `${index + 1}. **${step.title}** — ${step.text}`).join("\n"),
+          ),
+          joinBlocks(`### ${c.layers.islandsTitle}`, c.layers.islandsText, titledItems(c.layers.islands)),
+          callout(c.layers.calloutTitle, c.layers.calloutText),
         ),
         section(c.server.description, undefined, code(snippets.serverModule), c.server.text),
         section(c.hydrate.description, undefined, code(snippets.counter, "tsx"), c.hydrate.text),
         section(c.client.description, undefined, code(c.client.example, "tsx"), c.client.text),
         section(c.hydration.title, c.hydration.description, titledItems(c.hydration.items), callout(c.hydration.calloutTitle, c.hydration.calloutText)),
         section(c.boundaries.title, c.boundaries.description, code(c.boundaries.example, "tsx"), bullets(c.boundaries.items)),
+        section(c.combinations.title, c.combinations.description, titledItems(c.combinations.items), c.combinations.text),
         section(c.mixed.title, c.mixed.description, code(c.mixed.example, "tsx")),
+        section(c.rule.title, c.rule.description, bullets(c.rule.items), callout(c.rule.calloutTitle, c.rule.text)),
       );
     }
 
@@ -145,15 +193,38 @@ function buildMarkdown(
         c.title,
         c.description,
         section(c.signal.title, c.signal.description, code(snippets.signalSnippet, "tsx"), c.signal.text),
+        section(c.signal.inputTitle, c.signal.inputText, code(snippets.inputSnippet, "tsx")),
+        section(c.signal.dynamicTitle, c.signal.dynamicText, code(snippets.dynamicPropsSnippet, "tsx")),
         section(c.memo.title, c.memo.description, code(snippets.memoSnippet, "tsx")),
         section(c.store.title, c.store.description, code(snippets.storeSnippet, "tsx"), c.store.text),
         section(c.effects.title, c.effects.description, code(snippets.eventsSnippet, "ts"), c.effects.text),
+        section(
+          c.effects.loopTitle,
+          c.effects.loopText,
+          joinBlocks(`**${c.effects.loopBadTitle}**`, code(snippets.effectLoopBadSnippet, "tsx")),
+          joinBlocks(`**${c.effects.loopGoodTitle}**`, code(snippets.effectLoopGoodSnippet, "tsx")),
+        ),
         section(
           c.thunks.title,
           c.thunks.description,
           code(snippets.thunkSnippet, "tsx"),
           callout(c.thunks.calloutTitle, c.thunks.calloutText),
           c.thunks.text,
+        ),
+        section(
+          c.tracking.title,
+          c.tracking.description,
+          c.tracking.paragraphs.join("\n\n"),
+          callout(c.tracking.ruleTitle, c.tracking.rule),
+          joinBlocks(`**${c.tracking.inactiveTitle}**`, code(snippets.inactiveTrackingSnippet, "tsx")),
+          joinBlocks(`**${c.tracking.activeTitle}**`, code(snippets.activeTrackingSnippet, "tsx")),
+        ),
+        section(
+          c.props.title,
+          c.props.description,
+          joinBlocks(`**${c.props.goodTitle}**`, code(snippets.componentPropSnippet, "tsx")),
+          joinBlocks(`**${c.props.badTitle}**`, code(snippets.badComponentPropSnippet, "tsx")),
+          c.props.text,
         ),
         section(
           c.transform.title,

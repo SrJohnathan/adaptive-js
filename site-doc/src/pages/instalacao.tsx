@@ -56,6 +56,39 @@ function InstallationPage() {
         <p>{c.run.text}</p>
       </Section>
 
+      <Section id="presets" number="05" title={c.presets.title} description={c.presets.description}>
+        <CodeBlock language="bash" title="terminal" code={c.presets.commands} />
+        <p>{c.presets.text}</p>
+
+        <h3 className="mt-9 text-xl font-bold text-ink">{c.presets.tableTitle}</h3>
+        <div className="not-prose overflow-x-auto">
+          <table className="w-full min-w-[34rem] border-collapse text-left text-xs">
+            <thead>
+              <tr className="border-b border-outline">
+                {c.presets.tableHead.map((heading) => (
+                  <th key={heading} className="py-2 pr-4 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-muted">{heading}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {c.presets.table.map((row) => (
+                <tr key={row.preset} className="border-b border-outline/50">
+                  <td className="whitespace-nowrap py-2 pr-4 font-mono font-semibold text-lime">{row.preset}</td>
+                  <td className="py-2 pr-4 text-on-surface">{row.runtime}</td>
+                  <td className="whitespace-nowrap py-2 font-mono text-on-surface-variant">{row.output}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <h3 className="mt-9 text-xl font-bold text-ink">{c.presets.detectTitle}</h3>
+        <p>{c.presets.detectText}</p>
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-7">
+          {c.presets.notes.map((note) => <li key={note}>{note}</li>)}
+        </ul>
+      </Section>
+
       <div className="not-prose flex flex-wrap gap-3">
         <a href="/fundamentos" className="inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-3 text-xs font-bold text-lime">{c.run.next} <Icon name="arrow-right" size={14} /></a>
         <a href="/server-actions" className="inline-flex items-center gap-2 rounded-xl border border-outline bg-surface px-4 py-3 text-xs font-bold text-ink">{c.run.action} <Icon name="server" size={14} className="text-leaf" /></a>
